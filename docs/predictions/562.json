@@ -1,47 +1,47 @@
 {
   "item_id": 562,
   "item_name": "Chaos rune",
-  "generated_at": "2026-11-21T07:57:05Z",
-  "stale_after": "2026-11-22T12:57:05Z",
-  "regime_start": "2026-10-13",
+  "generated_at": "2026-11-22T07:44:03Z",
+  "stale_after": "2026-11-23T12:44:03Z",
+  "regime_start": "2026-10-14",
   "regime_days": 31,
   "model_tier": "Item-specific",
-  "current_price": 94,
+  "current_price": 93,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-20",
-      "predicted_price": 93,
-      "change_from_now": -1
-    },
-    {
       "date": "2026-11-21",
-      "predicted_price": 93,
+      "predicted_price": 92,
       "change_from_now": -1
     },
     {
       "date": "2026-11-22",
-      "predicted_price": 93,
+      "predicted_price": 92,
       "change_from_now": -1
     },
     {
       "date": "2026-11-23",
-      "predicted_price": 93,
+      "predicted_price": 92,
       "change_from_now": -1
     },
     {
       "date": "2026-11-24",
-      "predicted_price": 93,
+      "predicted_price": 92,
       "change_from_now": -1
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 93,
+      "predicted_price": 92,
       "change_from_now": -1
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 93,
+      "predicted_price": 92,
+      "change_from_now": -1
+    },
+    {
+      "date": "2026-11-27",
+      "predicted_price": 92,
       "change_from_now": -1
     }
   ]

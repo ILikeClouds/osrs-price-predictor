@@ -1,48 +1,48 @@
 {
   "item_id": 3024,
   "item_name": "Super restore(4)",
-  "generated_at": "2026-11-21T07:57:41Z",
-  "stale_after": "2026-11-22T12:57:41Z",
+  "generated_at": "2026-11-22T07:44:24Z",
+  "stale_after": "2026-11-23T12:44:24Z",
   "regime_start": "2026-10-22",
-  "regime_days": 22,
+  "regime_days": 24,
   "model_tier": "Item-specific",
-  "current_price": 8760,
+  "current_price": 8384,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-20",
-      "predicted_price": 8536,
-      "change_from_now": -224
-    },
-    {
-      "date": "2026-11-21",
-      "predicted_price": 8557,
-      "change_from_now": -203
-    },
-    {
       "date": "2026-11-22",
-      "predicted_price": 8531,
-      "change_from_now": -229
+      "predicted_price": 8474,
+      "change_from_now": 90
     },
     {
       "date": "2026-11-23",
-      "predicted_price": 8533,
-      "change_from_now": -227
+      "predicted_price": 8495,
+      "change_from_now": 111
     },
     {
       "date": "2026-11-24",
-      "predicted_price": 8528,
-      "change_from_now": -232
+      "predicted_price": 8493,
+      "change_from_now": 109
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 8499,
-      "change_from_now": -261
+      "predicted_price": 8476,
+      "change_from_now": 92
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 8485,
-      "change_from_now": -275
+      "predicted_price": 8464,
+      "change_from_now": 80
+    },
+    {
+      "date": "2026-11-27",
+      "predicted_price": 8486,
+      "change_from_now": 102
+    },
+    {
+      "date": "2026-11-28",
+      "predicted_price": 8494,
+      "change_from_now": 110
     }
   ]
 }

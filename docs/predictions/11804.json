@@ -1,48 +1,48 @@
 {
   "item_id": 11804,
   "item_name": "Bandos godsword",
-  "generated_at": "2026-11-21T07:57:41Z",
-  "stale_after": "2026-11-22T12:57:41Z",
+  "generated_at": "2026-11-22T07:44:40Z",
+  "stale_after": "2026-11-23T12:44:40Z",
   "regime_start": "2026-10-22",
-  "regime_days": 22,
+  "regime_days": 24,
   "model_tier": "Item-specific",
-  "current_price": 11916876,
+  "current_price": 12181760,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-20",
-      "predicted_price": 11969368,
-      "change_from_now": 52492
-    },
-    {
-      "date": "2026-11-21",
-      "predicted_price": 11985185,
-      "change_from_now": 68309
-    },
-    {
       "date": "2026-11-22",
-      "predicted_price": 11993248,
-      "change_from_now": 76372
+      "predicted_price": 12065808,
+      "change_from_now": -115952
     },
     {
       "date": "2026-11-23",
-      "predicted_price": 12017593,
-      "change_from_now": 100717
+      "predicted_price": 12015047,
+      "change_from_now": -166713
     },
     {
       "date": "2026-11-24",
-      "predicted_price": 12017488,
-      "change_from_now": 100612
+      "predicted_price": 12009628,
+      "change_from_now": -172132
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 11995148,
-      "change_from_now": 78272
+      "predicted_price": 11996511,
+      "change_from_now": -185249
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 12014285,
-      "change_from_now": 97409
+      "predicted_price": 12002748,
+      "change_from_now": -179012
+    },
+    {
+      "date": "2026-11-27",
+      "predicted_price": 12004828,
+      "change_from_now": -176932
+    },
+    {
+      "date": "2026-11-28",
+      "predicted_price": 11975103,
+      "change_from_now": -206657
     }
   ]
 }
