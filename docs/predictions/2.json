@@ -1,48 +1,48 @@
 {
   "item_id": 2,
   "item_name": "Steel cannonball",
-  "generated_at": "2026-11-22T07:44:02Z",
-  "stale_after": "2026-11-23T12:44:02Z",
-  "regime_start": "2026-10-14",
+  "generated_at": "2026-11-23T08:32:58Z",
+  "stale_after": "2026-11-24T13:32:58Z",
+  "regime_start": "2026-10-16",
   "regime_days": 31,
   "model_tier": "Item-specific",
-  "current_price": 242,
+  "current_price": 238,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-21",
-      "predicted_price": 238,
-      "change_from_now": -4
-    },
-    {
-      "date": "2026-11-22",
-      "predicted_price": 236,
-      "change_from_now": -6
-    },
-    {
       "date": "2026-11-23",
       "predicted_price": 234,
-      "change_from_now": -8
+      "change_from_now": -4
     },
     {
       "date": "2026-11-24",
       "predicted_price": 234,
-      "change_from_now": -8
+      "change_from_now": -4
     },
     {
       "date": "2026-11-25",
       "predicted_price": 235,
-      "change_from_now": -7
+      "change_from_now": -3
     },
     {
       "date": "2026-11-26",
       "predicted_price": 235,
-      "change_from_now": -7
+      "change_from_now": -3
     },
     {
       "date": "2026-11-27",
       "predicted_price": 235,
-      "change_from_now": -7
+      "change_from_now": -3
+    },
+    {
+      "date": "2026-11-28",
+      "predicted_price": 234,
+      "change_from_now": -4
+    },
+    {
+      "date": "2026-11-29",
+      "predicted_price": 235,
+      "change_from_now": -3
     }
   ]
 }

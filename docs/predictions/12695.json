@@ -1,48 +1,48 @@
 {
   "item_id": 12695,
   "item_name": "Super combat potion(4)",
-  "generated_at": "2026-11-22T07:44:35Z",
-  "stale_after": "2026-11-23T12:44:35Z",
+  "generated_at": "2026-11-23T08:33:29Z",
+  "stale_after": "2026-11-24T13:33:29Z",
   "regime_start": "2026-10-22",
-  "regime_days": 24,
+  "regime_days": 25,
   "model_tier": "Item-specific",
-  "current_price": 11210,
+  "current_price": 10916,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-22",
-      "predicted_price": 11259,
-      "change_from_now": 49
-    },
-    {
       "date": "2026-11-23",
-      "predicted_price": 11322,
-      "change_from_now": 112
+      "predicted_price": 11218,
+      "change_from_now": 302
     },
     {
       "date": "2026-11-24",
-      "predicted_price": 11266,
-      "change_from_now": 56
+      "predicted_price": 11229,
+      "change_from_now": 313
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 11259,
-      "change_from_now": 49
+      "predicted_price": 11247,
+      "change_from_now": 331
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 11317,
-      "change_from_now": 107
+      "predicted_price": 11278,
+      "change_from_now": 362
     },
     {
       "date": "2026-11-27",
-      "predicted_price": 11337,
-      "change_from_now": 127
+      "predicted_price": 11308,
+      "change_from_now": 392
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 11375,
-      "change_from_now": 165
+      "predicted_price": 11347,
+      "change_from_now": 431
+    },
+    {
+      "date": "2026-11-29",
+      "predicted_price": 11309,
+      "change_from_now": 393
     }
   ]
 }

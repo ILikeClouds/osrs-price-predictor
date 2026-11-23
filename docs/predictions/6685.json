@@ -1,48 +1,48 @@
 {
   "item_id": 6685,
   "item_name": "Saradomin brew(4)",
-  "generated_at": "2026-11-22T07:44:00Z",
-  "stale_after": "2026-11-23T12:44:00Z",
+  "generated_at": "2026-11-23T08:32:53Z",
+  "stale_after": "2026-11-24T13:32:53Z",
   "regime_start": "2026-10-22",
-  "regime_days": 24,
+  "regime_days": 25,
   "model_tier": "Item-specific",
-  "current_price": 5188,
+  "current_price": 5138,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-22",
-      "predicted_price": 5355,
-      "change_from_now": 167
-    },
-    {
       "date": "2026-11-23",
-      "predicted_price": 5349,
-      "change_from_now": 161
+      "predicted_price": 5268,
+      "change_from_now": 130
     },
     {
       "date": "2026-11-24",
-      "predicted_price": 5349,
-      "change_from_now": 161
+      "predicted_price": 5279,
+      "change_from_now": 141
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 5341,
-      "change_from_now": 153
+      "predicted_price": 5275,
+      "change_from_now": 137
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 5339,
-      "change_from_now": 151
+      "predicted_price": 5273,
+      "change_from_now": 135
     },
     {
       "date": "2026-11-27",
-      "predicted_price": 5337,
-      "change_from_now": 149
+      "predicted_price": 5272,
+      "change_from_now": 134
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 5337,
-      "change_from_now": 149
+      "predicted_price": 5270,
+      "change_from_now": 132
+    },
+    {
+      "date": "2026-11-29",
+      "predicted_price": 5262,
+      "change_from_now": 124
     }
   ]
 }

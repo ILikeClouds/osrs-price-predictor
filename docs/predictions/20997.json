@@ -1,48 +1,48 @@
 {
   "item_id": 20997,
   "item_name": "Twisted bow",
-  "generated_at": "2026-11-22T07:44:00Z",
-  "stale_after": "2026-11-23T12:44:00Z",
-  "regime_start": "2026-10-15",
+  "generated_at": "2026-11-23T08:32:53Z",
+  "stale_after": "2026-11-24T13:32:53Z",
+  "regime_start": "2026-10-16",
   "regime_days": 31,
   "model_tier": "Item-specific",
-  "current_price": 1386659146,
+  "current_price": 1384279822,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-22",
-      "predicted_price": 1386685077,
-      "change_from_now": 25931
-    },
-    {
       "date": "2026-11-23",
-      "predicted_price": 1391226308,
-      "change_from_now": 4567162
+      "predicted_price": 1388609929,
+      "change_from_now": 4330107
     },
     {
       "date": "2026-11-24",
-      "predicted_price": 1391806931,
-      "change_from_now": 5147785
+      "predicted_price": 1389008515,
+      "change_from_now": 4728693
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 1392616253,
-      "change_from_now": 5957107
+      "predicted_price": 1390270570,
+      "change_from_now": 5990748
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 1393512316,
-      "change_from_now": 6853170
+      "predicted_price": 1390968665,
+      "change_from_now": 6688843
     },
     {
       "date": "2026-11-27",
-      "predicted_price": 1393379845,
-      "change_from_now": 6720699
+      "predicted_price": 1389984163,
+      "change_from_now": 5704341
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 1394303905,
-      "change_from_now": 7644759
+      "predicted_price": 1392200995,
+      "change_from_now": 7921173
+    },
+    {
+      "date": "2026-11-29",
+      "predicted_price": 1398834216,
+      "change_from_now": 14554394
     }
   ]
 }

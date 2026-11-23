@@ -1,48 +1,48 @@
 {
   "item_id": 13576,
   "item_name": "Dragon warhammer",
-  "generated_at": "2026-11-22T07:44:42Z",
-  "stale_after": "2026-11-23T12:44:42Z",
+  "generated_at": "2026-11-23T08:33:37Z",
+  "stale_after": "2026-11-24T13:33:37Z",
   "regime_start": "2026-10-22",
-  "regime_days": 24,
+  "regime_days": 25,
   "model_tier": "Item-specific",
-  "current_price": 12238180,
+  "current_price": 12043843,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-22",
-      "predicted_price": 12239696,
-      "change_from_now": 1516
-    },
-    {
       "date": "2026-11-23",
-      "predicted_price": 12236837,
-      "change_from_now": -1343
+      "predicted_price": 12167119,
+      "change_from_now": 123276
     },
     {
       "date": "2026-11-24",
-      "predicted_price": 12244668,
-      "change_from_now": 6488
+      "predicted_price": 12170125,
+      "change_from_now": 126282
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 12241214,
-      "change_from_now": 3034
+      "predicted_price": 12169192,
+      "change_from_now": 125349
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 12244309,
-      "change_from_now": 6129
+      "predicted_price": 12172475,
+      "change_from_now": 128632
     },
     {
       "date": "2026-11-27",
-      "predicted_price": 12237942,
-      "change_from_now": -238
+      "predicted_price": 12203817,
+      "change_from_now": 159974
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 12231302,
-      "change_from_now": -6878
+      "predicted_price": 12164817,
+      "change_from_now": 120974
+    },
+    {
+      "date": "2026-11-29",
+      "predicted_price": 12249655,
+      "change_from_now": 205812
     }
   ]
 }

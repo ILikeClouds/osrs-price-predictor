@@ -1,48 +1,48 @@
 {
   "item_id": 560,
   "item_name": "Death rune",
-  "generated_at": "2026-11-22T07:43:55Z",
-  "stale_after": "2026-11-23T12:43:55Z",
+  "generated_at": "2026-11-23T08:33:00Z",
+  "stale_after": "2026-11-24T13:33:00Z",
   "regime_start": "2026-10-22",
-  "regime_days": 23,
+  "regime_days": 25,
   "model_tier": "Item-specific",
-  "current_price": 203,
+  "current_price": 206,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-21",
-      "predicted_price": 204,
-      "change_from_now": 1
-    },
-    {
-      "date": "2026-11-22",
-      "predicted_price": 203,
-      "change_from_now": 0
-    },
-    {
       "date": "2026-11-23",
       "predicted_price": 204,
-      "change_from_now": 1
+      "change_from_now": -2
     },
     {
       "date": "2026-11-24",
       "predicted_price": 202,
-      "change_from_now": -1
+      "change_from_now": -4
     },
     {
       "date": "2026-11-25",
       "predicted_price": 202,
-      "change_from_now": -1
-    },
-    {
-      "date": "2026-11-26",
-      "predicted_price": 199,
       "change_from_now": -4
     },
     {
+      "date": "2026-11-26",
+      "predicted_price": 198,
+      "change_from_now": -8
+    },
+    {
       "date": "2026-11-27",
-      "predicted_price": 196,
-      "change_from_now": -7
+      "predicted_price": 195,
+      "change_from_now": -11
+    },
+    {
+      "date": "2026-11-28",
+      "predicted_price": 194,
+      "change_from_now": -12
+    },
+    {
+      "date": "2026-11-29",
+      "predicted_price": 194,
+      "change_from_now": -12
     }
   ]
 }

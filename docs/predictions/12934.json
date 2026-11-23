@@ -1,19 +1,14 @@
 {
   "item_id": 12934,
   "item_name": "Zulrah's scales",
-  "generated_at": "2026-11-22T07:44:02Z",
-  "stale_after": "2026-11-23T12:44:02Z",
-  "regime_start": "2026-10-15",
+  "generated_at": "2026-11-23T08:32:48Z",
+  "stale_after": "2026-11-24T13:32:48Z",
+  "regime_start": "2026-10-16",
   "regime_days": 31,
   "model_tier": "Item-specific",
   "current_price": 118,
   "realized_accuracy": null,
   "forecast": [
-    {
-      "date": "2026-11-22",
-      "predicted_price": 118,
-      "change_from_now": 0
-    },
     {
       "date": "2026-11-23",
       "predicted_price": 118,
@@ -41,8 +36,13 @@
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 118,
-      "change_from_now": 0
+      "predicted_price": 117,
+      "change_from_now": -1
+    },
+    {
+      "date": "2026-11-29",
+      "predicted_price": 117,
+      "change_from_now": -1
     }
   ]
 }
