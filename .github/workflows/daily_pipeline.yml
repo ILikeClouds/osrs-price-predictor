@@ -52,10 +52,10 @@ jobs:
       - name: Preprocess ${{ matrix.item }}
         run: python src/preprocess.py --item-name "${{ matrix.item }}"
 
-      # Evaluate model performance and log metrics.
-      # Writes output/metrics_{item_id}.csv (per-item) so commit-results can
-      # merge all items' metrics without filename collisions.
-      - name: Train & evaluate ${{ matrix.item }}
+      # Walk-forward backtest: item model vs global model vs naive, per
+      # horizon. Writes data/backtest.json (used by predict_trends.py) and
+      # output/metrics_{item_id}.csv (merged into metrics_log.csv later).
+      - name: Backtest ${{ matrix.item }}
         run: python src/train_model.py
 
       - name: Forecast ${{ matrix.item }}
@@ -69,9 +69,8 @@ jobs:
           path: output/*.json
           retention-days: 2
 
-      # History CSV — relative features for global model training
-      # output/{item_id}.csv is written by preprocess.py
-      # metrics_{item_id}.csv is written by train_model.py
+      # output/{item_id}.csv (preprocess.py) — feature history for the global model
+      # output/metrics_{item_id}.csv (train_model.py) — backtest metrics
       - name: Upload history artifact
         uses: actions/upload-artifact@v4
         with:
@@ -103,43 +102,39 @@ jobs:
           path: docs/predictions/
           merge-multiple: true
 
-      # History CSVs land in data/history/{item_id}.csv alongside any
-      # previously committed files — the global model accumulates over time
+      # Per-item feature histories ({item_id}.csv) and per-item metrics
+      # (metrics_{item_id}.csv) land in work/history/. They are inputs for
+      # this job only and are NOT committed — preprocess.py rebuilds the
+      # full history from Weird Gloop every day.
       - name: Download all history artifacts
         uses: actions/download-artifact@v4
         with:
           pattern: history-*
-          path: data/history/
+          path: work/history/
           merge-multiple: true
 
-      # Merge per-item metrics_{item_id}.csv files downloaded into data/history/
-      # into the cumulative metrics_log.csv that lives alongside them.
-      # New rows are appended so the full history is preserved across runs.
+      # Append today's per-horizon backtest rows to the cumulative log.
       - name: Merge daily metrics into metrics_log.csv
         run: |
           python3 - <<'EOF'
           import os, glob, csv
 
-          history_dir = "data/history"
-          log_path    = os.path.join(history_dir, "metrics_log.csv")
+          log_path = "data/history/metrics_log.csv"
+          HEADER = ['date', 'item', 'item_id', 'horizon', 'source',
+                    'naive_mape', 'item_mape', 'global_mape',
+                    'naive_dir', 'item_dir', 'global_dir',
+                    'eval_days', 'regime_days', 'regime_start']
 
-          HEADER = ['date', 'item', 'model_tier', 'mae', 'rmse', 'r2',
-                    'steps', 'regime_days', 'regime_start']
-
-          # Collect all per-item metrics files written today
           new_rows = []
-          for fpath in sorted(glob.glob(os.path.join(history_dir, "metrics_*.csv"))):
-              if os.path.basename(fpath) == "metrics_log.csv":
-                  continue
+          for fpath in sorted(glob.glob("work/history/metrics_*.csv")):
               with open(fpath, newline='') as f:
-                  reader = csv.DictReader(f)
-                  for row in reader:
+                  for row in csv.DictReader(f):
                       new_rows.append([row.get(h, '') for h in HEADER])
-              os.remove(fpath)   # clean up per-item file after merging
 
           if not new_rows:
               print("No new metric rows found — nothing to merge.")
           else:
+              os.makedirs(os.path.dirname(log_path), exist_ok=True)
               write_header = not os.path.exists(log_path)
               with open(log_path, 'a', newline='') as f:
                   w = csv.writer(f)
@@ -150,7 +145,7 @@ jobs:
           EOF
 
       - name: Build global model
-        run: python src/build_global_model.py
+        run: python src/build_global_model.py --history-dir work/history
 
       - name: Generate index.json
         run: python src/commit_output.py
@@ -159,7 +154,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/ data/history/ models/
+          git add docs/ data/history/metrics_log.csv models/
           git diff --staged --quiet && echo "No changes to commit" || (
             git commit -m "chore: daily predictions $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push

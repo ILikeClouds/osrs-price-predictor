@@ -1,0 +1,7 @@
+# Per-run scratch (rebuilt every pipeline run)
+output/
+work/
+config.json
+data/features.csv
+data/backtest.json
+__pycache__/

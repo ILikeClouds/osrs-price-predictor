@@ -1,123 +1,83 @@
 """
 train_model.py
 ──────────────
-Two-tier model selection:
+Walk-forward backtest that decides, per horizon, which forecaster to trust.
 
-  Tier 1 — Global model   (< MIN_DAYS_FOR_ITEM_MODEL regime days)
-    Uses the pre-trained global_model.pkl which was trained on relative
-    features from ALL tracked items.  Provides reasonable cold-start accuracy
-    for brand-new items immediately.
+For each of the last EVAL_DAYS forecast origins (refitting once a week) we
+score three forecasters on the h-day-ahead price:
 
-  Tier 2 — Item-specific model  (≥ MIN_DAYS_FOR_ITEM_MODEL regime days)
-    Trains a Random Forest on the item's own regime data using absolute
-    features.  More accurate for established items in a stable regime.
+  naive          — price stays where it is today (the baseline to beat)
+  item-specific  — Random Forest trained on this item's own window
+  global         — the cross-item model's *eval* copy, which was trained
+                   only on data before the backtest period (no leakage)
 
-Evaluation uses Walk-Forward Validation in both cases so reported metrics
-reflect real-world forecasting performance rather than in-sample fit.
+A model is used for horizon h only if its MAPE is at least 2% lower than the
+naive baseline's (BASELINE_MARGIN); otherwise the forecast falls back to naive.
 
-Adaptive regularization
-───────────────────────
-Short regime windows (~30–60 rows) are too small for an unrestricted Random
-Forest — 200 deep trees will memorise the training set and generalise
-poorly.  adaptive_params() overrides the stored/tuned hyperparameters with
-regime-length-scaled constraints so the model stays regularised until
-enough data has accumulated:
-
-  regime_days < 60   → n_estimators=100, max_depth=5,  min_samples_leaf=3
-  regime_days < 120  → n_estimators=150, max_depth=10, min_samples_leaf=2
-  regime_days ≥ 120  → use stored/tuned params as-is
+Outputs:
+  data/backtest.json         — per-horizon scores + chosen source (read by predict_trends.py)
+  output/metrics_{id}.csv    — one row per horizon, merged into data/history/metrics_log.csv
 """
 
-import pandas as pd
-import numpy as np
-import os
-import json
-import pickle
 import csv
+import json
+import os
+import pickle
 from datetime import date
+
+import numpy as np
+import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-# Keep in sync with preprocess.py
-MIN_DAYS_FOR_ITEM_MODEL = 45
+from common import (BASELINE_MARGIN, EVAL_DAYS, FEATURES, HORIZONS,
+                    ITEM_MODEL_PARAMS, MAX_WINDOW_DAYS, MIN_WINDOW_DAYS,
+                    REFIT_EVERY, TARGETS, load_json, score)
 
-RELATIVE_FEATURES = [
-    'pct_change_1d', 'pct_change_3d', 'pct_change_7d', 'pct_change_14d',
-    'pct_vs_7ma', 'pct_vs_30ma', 'pct_vs_90ma',
-    'ema_crossover', 'slope_7d_pct', 'slope_30d_pct',
-    'vol_pct_7d', 'spread_pct', 'volume_ratio',
-    'rsi_14', 'range_position_7d',
-    'lag_return_1d', 'lag_return_2d', 'lag_return_3d',
-    'lag_return_7d', 'lag_return_14d',
-]
+METRICS_HEADER = ['date', 'item', 'item_id', 'horizon', 'source',
+                  'naive_mape', 'item_mape', 'global_mape',
+                  'naive_dir', 'item_dir', 'global_dir',
+                  'eval_days', 'regime_days', 'regime_start']
 
 
-def adaptive_params(regime_days: int, tuned_params: dict) -> dict:
-    """
-    Return regularised RandomForest hyperparameters scaled to regime length.
-
-    When the regime is young we can't trust a large, deep forest — it will
-    overfit the small training set and produce overconfident predictions that
-    swing the wrong direction.  The thresholds below were chosen to keep the
-    effective VC-dimension roughly proportional to the available data.
-
-    tuned_params are ONLY used when regime_days >= 120; below that threshold
-    the adaptive constraints take full priority regardless of what tune_model
-    found (because tune_model itself may have overfit on short data).
-    """
-    if regime_days < 60:
-        return {
-            'n_estimators':    100,
-            'max_depth':       5,
-            'min_samples_leaf': 3,
-            'min_samples_split': 5,
-        }
-    if regime_days < 120:
-        return {
-            'n_estimators':    150,
-            'max_depth':       10,
-            'min_samples_leaf': 2,
-            'min_samples_split': tuned_params.get('min_samples_split', 5),
-        }
-    # ≥ 120 days: enough data to trust the tuned parameters
-    base = {'n_estimators': 200, 'min_samples_split': 5}
-    base.update(tuned_params)
-    return base
+def train_window_start(origin: pd.Timestamp, regime_start: pd.Timestamp,
+                       first_date: pd.Timestamp) -> pd.Timestamp:
+    """Same window rule as production, evaluated as of `origin`."""
+    lo = max(regime_start, origin - pd.Timedelta(days=MAX_WINDOW_DAYS))
+    lo = min(lo, origin - pd.Timedelta(days=MIN_WINDOW_DAYS))
+    return max(lo, first_date)
 
 
-def walk_forward_eval(X, y, anchor_prices, params, warmup_frac=0.6):
-    """Simulate day-by-day forecasting; return (actuals_abs, preds_abs)."""
-    WARMUP = int(len(X) * warmup_frac)
-    actuals, preds = [], []
-    for i in range(WARMUP, len(X)):
-        m = RandomForestRegressor(**params, random_state=42)
-        m.fit(X.iloc[:i], y.iloc[:i])
-        pred_delta  = m.predict(X.iloc[[i]])[0]
-        pred_abs    = pred_delta + anchor_prices[i]
-        actual_abs  = y.iloc[i]  + anchor_prices[i]
-        preds.append(pred_abs)
-        actuals.append(actual_abs)
-    return np.array(actuals), np.array(preds)
+def backtest_item_model(df: pd.DataFrame, origins: pd.DataFrame,
+                        regime_start: pd.Timestamp) -> dict:
+    """Return {h: predicted returns aligned with `origins`}."""
+    preds = {h: np.full(len(origins), np.nan) for h in HORIZONS}
+    first_date = df['date'].min()
+
+    for start in range(0, len(origins), REFIT_EVERY):
+        block  = origins.iloc[start:start + REFIT_EVERY]
+        origin = block['date'].iloc[0]
+        lo     = train_window_start(origin, regime_start, first_date)
+        for h in HORIZONS:
+            # only rows whose h-day target was already known at `origin`
+            tr = df[(df['date'] >= lo) &
+                    (df['date'] <= origin - pd.Timedelta(days=h))].dropna(subset=[f'target_ret_{h}'])
+            if len(tr) < 30:
+                continue
+            m = RandomForestRegressor(**ITEM_MODEL_PARAMS)
+            m.fit(tr[FEATURES], tr[f'target_ret_{h}'])
+            preds[h][start:start + len(block)] = m.predict(block[FEATURES])
+    return preds
 
 
-def walk_forward_eval_global(bundle, X_rel, anchor_prices, y_pct, warmup_frac=0.6):
-    """
-    Walk-forward evaluation using the global model.
-    The global model is FIXED (not retrained per step) — we simply evaluate
-    its predictions across the walk-forward window.
-    """
-    WARMUP  = int(len(X_rel) * warmup_frac)
-    model   = bundle['model']
-    scaler  = bundle['scaler']
-    actuals, preds = [], []
-    for i in range(WARMUP, len(X_rel)):
-        X_scaled   = scaler.transform(X_rel.iloc[[i]])
-        pred_pct   = model.predict(X_scaled)[0]
-        pred_abs   = anchor_prices[i] * (1 + pred_pct)
-        actual_abs = anchor_prices[i] * (1 + y_pct.iloc[i])
-        preds.append(pred_abs)
-        actuals.append(actual_abs)
-    return np.array(actuals), np.array(preds)
+def backtest_global_model(bundle: dict, origins: pd.DataFrame) -> dict:
+    """Use the eval copy of the global model; skip if it could have seen the test period."""
+    if not bundle or 'eval_models' not in bundle:
+        return {}
+    cutoff = pd.to_datetime(bundle['eval_cutoff'])
+    if cutoff >= origins['date'].min():
+        print(f"  Global eval model cutoff {cutoff.date()} overlaps the backtest — skipping.")
+        return {}
+    return {h: bundle['eval_models'][h].predict(origins[FEATURES]) for h in HORIZONS}
 
 
 if __name__ == "__main__":
@@ -125,104 +85,75 @@ if __name__ == "__main__":
     data_dir     = os.path.join(project_root, 'data')
     models_dir   = os.path.join(project_root, 'models')
     output_dir   = os.path.join(project_root, 'output')
-    config_path  = os.path.join(project_root, 'config.json')
     os.makedirs(output_dir, exist_ok=True)
 
-    # ── Load config ────────────────────────────────────────────────────────
-    config = {}
-    if os.path.exists(config_path):
-        with open(config_path) as f:
-            config = json.load(f)
-    META_KEYS = {'item_id', 'item_name', 'regime_start', 'regime_days',
-                 'use_global_model'}
-    tuned_params = {k: v for k, v in config.items() if k not in META_KEYS}
-    tuned_params.pop('random_state', None)
+    config       = load_json(os.path.join(project_root, 'config.json'), {})
+    item_id      = config.get('item_id', 0)
+    item_name    = config.get('item_name', 'Unknown')
+    regime_start = pd.to_datetime(config['regime_start'])
 
-    item_id          = config.get('item_id', 0)
-    item_name        = config.get('item_name', 'Unknown')
-    regime_days      = config.get('regime_days', 0)
-    use_global_model = config.get('use_global_model', True)
+    df = pd.read_csv(os.path.join(data_dir, 'features.csv'), parse_dates=['date'])
+    complete = df.dropna(subset=TARGETS)
+    origins  = complete.tail(EVAL_DAYS).reset_index(drop=True)
+    print(f"Item        : {item_name}")
+    print(f"Backtest    : {len(origins)} origins "
+          f"({origins['date'].min().date()} → {origins['date'].max().date()}), "
+          f"refit every {REFIT_EVERY} days")
 
-    # ── Apply adaptive regularisation ─────────────────────────────────────
-    params = adaptive_params(regime_days, tuned_params)
+    bundle = None
+    bundle_path = os.path.join(models_dir, 'global_model.pkl')
+    if os.path.exists(bundle_path):
+        with open(bundle_path, 'rb') as f:
+            bundle = pickle.load(f)
 
-    print(f"Item         : {item_name}")
-    print(f"Regime days  : {regime_days}")
-    print(f"Model tier   : {'Global (cold start)' if use_global_model else 'Item-specific'}")
-    print(f"Params       : {params}  (adaptive, regime_days={regime_days})")
+    item_preds   = backtest_item_model(df, origins, regime_start)
+    global_preds = backtest_global_model(bundle, origins)
 
-    # ── Tier 1 — Global model ──────────────────────────────────────────────
-    if use_global_model:
-        bundle_path = os.path.join(models_dir, 'global_model.pkl')
-        if not os.path.exists(bundle_path):
-            print(
-                "\n⚠  Global model not found. Run build_global_model.py first,\n"
-                "   or track more items to build one. Falling back to item-specific\n"
-                "   model with limited data in the meantime.\n"
-            )
-            use_global_model = False   # fall through to tier 2
-        else:
-            with open(bundle_path, 'rb') as f:
-                bundle = pickle.load(f)
-            print(f"\nGlobal model loaded  "
-                  f"({bundle['items_trained_on']} items, "
-                  f"{bundle['rows_trained_on']:,} rows)")
+    anchor  = origins['price'].values.astype(float)
+    results = {}
+    print(f"\n{'h':>2}  {'naive':>7}  {'item':>7}  {'global':>7}  → source")
+    for h in HORIZONS:
+        actual = origins[f'target_ret_{h}'].values
+        res = {'naive': score(np.zeros_like(actual), actual, anchor)}
 
-            df_rel        = pd.read_csv(os.path.join(data_dir, 'preprocessed_data_rel.csv'))
-            df_abs        = pd.read_csv(os.path.join(data_dir, 'preprocessed_data.csv'))
-            anchor_prices = df_abs['daily_avg_price_raw'].values
-            X_rel         = df_rel[RELATIVE_FEATURES]
-            y_pct         = df_rel['target_pct_7d']
+        if not np.isnan(item_preds[h]).any():
+            res['item'] = score(item_preds[h], actual, anchor)
+        if h in global_preds:
+            res['global'] = score(global_preds[h], actual, anchor)
 
-            print("Running walk-forward evaluation (global model)...")
-            actuals, preds = walk_forward_eval_global(
-                bundle, X_rel, anchor_prices, y_pct
-            )
+        naive_mape = res['naive']['mape_pct']
+        models = {k: v['mape_pct'] for k, v in res.items() if k != 'naive'}
+        best   = min(models, key=models.get) if models else None
+        chosen = best if best and models[best] <= BASELINE_MARGIN * naive_mape else 'naive'
+        res['chosen'] = chosen
+        results[h] = res
 
-    # ── Tier 2 — Item-specific model ───────────────────────────────────────
-    if not use_global_model:
-        df            = pd.read_csv(os.path.join(data_dir, 'preprocessed_data.csv'))
-        anchor_prices = df['daily_avg_price_raw'].values
-        X = df.drop(columns=['target_price_7d', 'date', 'daily_avg_price_raw'])
-        y = df['target_price_7d']
+        fmt = lambda k: f"{res[k]['mape_pct']:6.2f}%" if k in res else "    n/a"
+        print(f"{h:>2}  {fmt('naive')}  {fmt('item')}  {fmt('global')}  → {chosen}")
 
-        print(f"\nEffective parameters: {params}")
-        print("Running walk-forward evaluation (item-specific model)...")
-        actuals, preds = walk_forward_eval(X, y, anchor_prices, params)
+    backtest = {
+        'eval_start': origins['date'].min().strftime('%Y-%m-%d'),
+        'eval_end':   origins['date'].max().strftime('%Y-%m-%d'),
+        'eval_days':  len(origins),
+        'horizons':   {str(h): r for h, r in results.items()},
+    }
+    with open(os.path.join(data_dir, 'backtest.json'), 'w') as f:
+        json.dump(backtest, f, indent=2)
 
-    # ── Metrics ────────────────────────────────────────────────────────────
-    mae  = mean_absolute_error(actuals, preds)
-    rmse = np.sqrt(mean_squared_error(actuals, preds))
-    r2   = r2_score(actuals, preds)
+    # ── Per-horizon metrics rows for the cumulative log ─────────────────────
+    def g(r, k, field):
+        return r[k][field] if k in r and r[k][field] is not None else ''
 
-    tier_label = "Global" if use_global_model else "Item-specific"
-    print(f"\n--- Walk-Forward Evaluation ({tier_label} model, {len(actuals)} steps) ---")
-    print(f"MAE  : {mae:.2f} GP")
-    print(f"RMSE : {rmse:.2f}")
-    print(f"R²   : {r2:.4f}")
-
-    # ── Append to metrics logs ─────────────────────────────────────────────
-    # Write to two places:
-    #   output/metrics_log.csv          — legacy local path (run_pipeline.py)
-    #   output/metrics_{item_id}.csv    — per-item file for CI artifact upload;
-    #                                     commit-results merges these into
-    #                                     data/history/metrics_log.csv
-    row = [
-        date.today(), item_name, tier_label,
-        round(mae, 2), round(rmse, 2), round(r2, 4),
-        len(actuals), regime_days, config.get('regime_start', ''),
-    ]
-    header = ['date', 'item', 'model_tier', 'mae', 'rmse', 'r2',
-              'steps', 'regime_days', 'regime_start']
-
-    for log_path in [
-        os.path.join(output_dir, 'metrics_log.csv'),
-        os.path.join(output_dir, f'metrics_{item_id}.csv'),
-    ]:
-        write_header = not os.path.exists(log_path)
-        with open(log_path, 'a', newline='') as f:
-            w = csv.writer(f)
-            if write_header:
-                w.writerow(header)
-            w.writerow(row)
-        print(f"Metrics logged → {log_path}")
+    metrics_path = os.path.join(output_dir, f'metrics_{item_id}.csv')
+    with open(metrics_path, 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(METRICS_HEADER)
+        for h, r in results.items():
+            w.writerow([date.today(), item_name, item_id, h, r['chosen'],
+                        g(r, 'naive', 'mape_pct'), g(r, 'item', 'mape_pct'),
+                        g(r, 'global', 'mape_pct'),
+                        g(r, 'naive', 'directional_pct'), g(r, 'item', 'directional_pct'),
+                        g(r, 'global', 'directional_pct'),
+                        len(origins), config.get('regime_days', ''),
+                        config.get('regime_start', '')])
+    print(f"\nMetrics → {metrics_path}")
