@@ -1,48 +1,48 @@
 {
   "item_id": 22124,
   "item_name": "Superior dragon bones",
-  "generated_at": "2026-11-23T08:33:50Z",
-  "stale_after": "2026-11-24T13:33:50Z",
+  "generated_at": "2026-11-24T10:40:23Z",
+  "stale_after": "2026-11-25T15:40:23Z",
   "regime_start": "2026-10-11",
-  "regime_days": 36,
+  "regime_days": 37,
   "model_tier": "Item-specific",
-  "current_price": 19708,
+  "current_price": 19698,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-23",
-      "predicted_price": 19988,
-      "change_from_now": 280
-    },
-    {
       "date": "2026-11-24",
-      "predicted_price": 19947,
-      "change_from_now": 239
+      "predicted_price": 19837,
+      "change_from_now": 139
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 20111,
-      "change_from_now": 403
+      "predicted_price": 20007,
+      "change_from_now": 309
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 20159,
-      "change_from_now": 451
+      "predicted_price": 20070,
+      "change_from_now": 372
     },
     {
       "date": "2026-11-27",
-      "predicted_price": 20245,
-      "change_from_now": 537
+      "predicted_price": 20238,
+      "change_from_now": 540
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 20286,
-      "change_from_now": 578
+      "predicted_price": 20273,
+      "change_from_now": 575
     },
     {
       "date": "2026-11-29",
-      "predicted_price": 20418,
-      "change_from_now": 710
+      "predicted_price": 20407,
+      "change_from_now": 709
+    },
+    {
+      "date": "2026-11-30",
+      "predicted_price": 20148,
+      "change_from_now": 450
     }
   ]
 }

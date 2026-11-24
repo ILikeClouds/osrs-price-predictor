@@ -1,48 +1,48 @@
 {
   "item_id": 1513,
   "item_name": "Magic logs",
-  "generated_at": "2026-11-23T08:33:23Z",
-  "stale_after": "2026-11-24T13:33:23Z",
+  "generated_at": "2026-11-24T10:40:09Z",
+  "stale_after": "2026-11-25T15:40:09Z",
   "regime_start": "2026-10-22",
-  "regime_days": 25,
+  "regime_days": 26,
   "model_tier": "Item-specific",
-  "current_price": 620,
+  "current_price": 626,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-23",
-      "predicted_price": 622,
-      "change_from_now": 2
-    },
-    {
       "date": "2026-11-24",
-      "predicted_price": 621,
-      "change_from_now": 1
+      "predicted_price": 622,
+      "change_from_now": -4
     },
     {
       "date": "2026-11-25",
-      "predicted_price": 622,
-      "change_from_now": 2
+      "predicted_price": 624,
+      "change_from_now": -2
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 622,
-      "change_from_now": 2
+      "predicted_price": 625,
+      "change_from_now": -1
     },
     {
       "date": "2026-11-27",
-      "predicted_price": 620,
-      "change_from_now": 0
+      "predicted_price": 622,
+      "change_from_now": -4
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 618,
-      "change_from_now": -2
+      "predicted_price": 620,
+      "change_from_now": -6
     },
     {
       "date": "2026-11-29",
-      "predicted_price": 618,
-      "change_from_now": -2
+      "predicted_price": 620,
+      "change_from_now": -6
+    },
+    {
+      "date": "2026-11-30",
+      "predicted_price": 622,
+      "change_from_now": -4
     }
   ]
 }
