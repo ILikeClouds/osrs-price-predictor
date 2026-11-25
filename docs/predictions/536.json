@@ -1,48 +1,48 @@
 {
   "item_id": 536,
   "item_name": "Dragon bones",
-  "generated_at": "2026-11-24T10:39:33Z",
-  "stale_after": "2026-11-25T15:39:33Z",
+  "generated_at": "2026-11-25T09:30:11Z",
+  "stale_after": "2026-11-26T14:30:11Z",
   "regime_start": "2026-10-21",
-  "regime_days": 27,
+  "regime_days": 28,
   "model_tier": "Item-specific",
-  "current_price": 3651,
+  "current_price": 3679,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-24",
-      "predicted_price": 3748,
-      "change_from_now": 97
-    },
-    {
       "date": "2026-11-25",
-      "predicted_price": 3768,
-      "change_from_now": 117
+      "predicted_price": 3746,
+      "change_from_now": 67
     },
     {
       "date": "2026-11-26",
-      "predicted_price": 3785,
-      "change_from_now": 134
+      "predicted_price": 3765,
+      "change_from_now": 86
     },
     {
       "date": "2026-11-27",
-      "predicted_price": 3768,
-      "change_from_now": 117
+      "predicted_price": 3750,
+      "change_from_now": 71
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 3777,
-      "change_from_now": 126
+      "predicted_price": 3759,
+      "change_from_now": 80
     },
     {
       "date": "2026-11-29",
-      "predicted_price": 3710,
-      "change_from_now": 59
+      "predicted_price": 3705,
+      "change_from_now": 26
     },
     {
       "date": "2026-11-30",
       "predicted_price": 3705,
-      "change_from_now": 54
+      "change_from_now": 26
+    },
+    {
+      "date": "2026-12-01",
+      "predicted_price": 3691,
+      "change_from_now": 12
     }
   ]
 }

@@ -4,20 +4,20 @@ date,item,mae,rmse,r2,naive_mae,improvement_pct,steps,regime_start
 2026-05-02,Dragon bones,Item-specific,8.57,10.73,0.9924,37,91,2026-01-24
 2026-05-02,Dragon bones,Item-specific,8.57,10.73,0.9924,37,91,2026-01-24
 2026-05-02,Dragon bones,Item-specific,9.27,11.49,0.9912,37,91,2026-01-24
-2026-11-24,Blood rune,Item-specific,2.7,3.3,0.4082,11,26,2026-10-22
-2026-11-24,Bandos godsword,Item-specific,83272.96,112921.38,-0.1205,11,26,2026-10-22
-2026-11-24,Super combat potion(4),Item-specific,181.53,224.65,-0.419,11,26,2026-10-22
-2026-11-24,Zulrah's scales,Item-specific,3.07,3.85,0.4605,13,31,2026-10-17
-2026-11-24,Anglerfish,Item-specific,25.25,30.08,0.4853,11,26,2026-10-22
-2026-11-24,Dragon warhammer,Item-specific,198989.91,256551.71,0.1279,13,31,2026-10-17
-2026-11-24,Magic logs,Item-specific,5.73,7.27,0.6277,11,26,2026-10-22
-2026-11-24,Steel cannonball,Item-specific,7.26,8.48,0.5258,13,31,2026-10-17
-2026-11-24,Twisted bow,Item-specific,10634007.63,15770805.7,-0.101,13,31,2026-10-17
-2026-11-24,Superior dragon bones,Item-specific,407.11,494.23,-0.0816,15,37,2026-10-11
-2026-11-24,Super restore(4),Item-specific,147.78,154.86,0.0855,11,26,2026-10-22
-2026-11-24,Shark,Item-specific,12.27,14.6,0.0838,11,27,2026-10-21
-2026-11-24,Dragon bones,Item-specific,76.64,90.53,-0.1162,11,27,2026-10-21
-2026-11-24,Death rune,Item-specific,5.45,6.32,0.4251,11,26,2026-10-22
-2026-11-24,Chaos rune,Item-specific,1.82,2.03,0.6794,13,31,2026-10-17
-2026-11-24,Blood rune,Item-specific,2.7,3.3,0.4082,11,26,2026-10-22
-2026-11-24,Saradomin brew(4),Item-specific,207.36,215.65,0.386,10,25,2026-10-22
+2026-11-25,Super restore(4),Item-specific,141.68,149.99,0.1802,11,27,2026-10-22
+2026-11-25,Bandos godsword,Item-specific,73064.77,105534.92,-0.0022,11,27,2026-10-22
+2026-11-25,Super combat potion(4),Item-specific,207.95,251.27,-0.0626,11,27,2026-10-22
+2026-11-25,Zulrah's scales,Item-specific,2.87,3.78,0.472,13,31,2026-10-18
+2026-11-25,Anglerfish,Item-specific,23.4,29.2,0.5568,11,27,2026-10-22
+2026-11-25,Dragon warhammer,Item-specific,261189.8,359827.78,-0.2029,13,31,2026-10-18
+2026-11-25,Magic logs,Item-specific,5.91,7.63,0.6703,11,27,2026-10-22
+2026-11-25,Steel cannonball,Item-specific,7.26,8.48,0.5258,13,31,2026-10-17
+2026-11-25,Twisted bow,Item-specific,8648721.51,13460281.48,-0.0155,13,31,2026-10-18
+2026-11-25,Superior dragon bones,Item-specific,398.25,483.11,-0.0995,16,38,2026-10-11
+2026-11-25,Super restore(4),Item-specific,141.68,149.99,0.1802,11,27,2026-10-22
+2026-11-25,Shark,Item-specific,11.71,14.07,0.1566,12,28,2026-10-21
+2026-11-25,Dragon bones,Item-specific,80.34,93.45,0.1713,12,28,2026-10-21
+2026-11-25,Death rune,Item-specific,4.99,6.05,0.3924,11,27,2026-10-22
+2026-11-25,Chaos rune,Item-specific,1.77,2.04,0.6212,13,31,2026-10-18
+2026-11-25,Blood rune,Item-specific,2.89,3.66,0.4555,11,27,2026-10-22
+2026-11-25,Saradomin brew(4),Item-specific,211.9,217.76,0.5513,11,27,2026-10-22
