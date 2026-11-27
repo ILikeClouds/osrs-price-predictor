@@ -1,48 +1,48 @@
 {
   "item_id": 385,
   "item_name": "Shark",
-  "generated_at": "2026-11-26T09:08:50Z",
-  "stale_after": "2026-11-27T14:08:50Z",
-  "regime_start": "2026-10-21",
-  "regime_days": 29,
+  "generated_at": "2026-11-27T09:24:27Z",
+  "stale_after": "2026-11-28T14:24:27Z",
+  "regime_start": "2026-10-20",
+  "regime_days": 31,
   "model_tier": "Item-specific",
-  "current_price": 744,
+  "current_price": 782,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-26",
-      "predicted_price": 724,
-      "change_from_now": -20
-    },
-    {
       "date": "2026-11-27",
-      "predicted_price": 726,
-      "change_from_now": -18
+      "predicted_price": 754,
+      "change_from_now": -28
     },
     {
       "date": "2026-11-28",
-      "predicted_price": 722,
-      "change_from_now": -22
+      "predicted_price": 747,
+      "change_from_now": -35
     },
     {
       "date": "2026-11-29",
-      "predicted_price": 715,
-      "change_from_now": -29
+      "predicted_price": 738,
+      "change_from_now": -44
     },
     {
       "date": "2026-11-30",
-      "predicted_price": 718,
-      "change_from_now": -26
+      "predicted_price": 743,
+      "change_from_now": -39
     },
     {
       "date": "2026-12-01",
-      "predicted_price": 716,
-      "change_from_now": -28
+      "predicted_price": 743,
+      "change_from_now": -39
     },
     {
       "date": "2026-12-02",
-      "predicted_price": 716,
-      "change_from_now": -28
+      "predicted_price": 740,
+      "change_from_now": -42
+    },
+    {
+      "date": "2026-12-03",
+      "predicted_price": 746,
+      "change_from_now": -36
     }
   ]
 }
