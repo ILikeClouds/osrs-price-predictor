@@ -1,48 +1,48 @@
 {
   "item_id": 565,
   "item_name": "Blood rune",
-  "generated_at": "2026-11-27T09:23:43Z",
-  "stale_after": "2026-11-28T14:23:43Z",
+  "generated_at": "2026-11-28T08:39:26Z",
+  "stale_after": "2026-11-29T13:39:26Z",
   "regime_start": "2026-10-22",
-  "regime_days": 29,
+  "regime_days": 30,
   "model_tier": "Item-specific",
-  "current_price": 321,
+  "current_price": 318,
   "realized_accuracy": null,
   "forecast": [
     {
-      "date": "2026-11-27",
-      "predicted_price": 331,
-      "change_from_now": 10
-    },
-    {
       "date": "2026-11-28",
-      "predicted_price": 334,
-      "change_from_now": 13
+      "predicted_price": 332,
+      "change_from_now": 14
     },
     {
       "date": "2026-11-29",
-      "predicted_price": 334,
-      "change_from_now": 13
+      "predicted_price": 333,
+      "change_from_now": 15
     },
     {
       "date": "2026-11-30",
-      "predicted_price": 334,
-      "change_from_now": 13
+      "predicted_price": 332,
+      "change_from_now": 14
     },
     {
       "date": "2026-12-01",
-      "predicted_price": 334,
+      "predicted_price": 331,
       "change_from_now": 13
     },
     {
       "date": "2026-12-02",
-      "predicted_price": 334,
-      "change_from_now": 13
+      "predicted_price": 332,
+      "change_from_now": 14
     },
     {
       "date": "2026-12-03",
-      "predicted_price": 334,
-      "change_from_now": 13
+      "predicted_price": 332,
+      "change_from_now": 14
+    },
+    {
+      "date": "2026-12-04",
+      "predicted_price": 333,
+      "change_from_now": 15
     }
   ]
 }
