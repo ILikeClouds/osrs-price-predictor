@@ -1,48 +1,118 @@
 {
   "item_id": 536,
   "item_name": "Dragon bones",
-  "generated_at": "2026-11-28T08:39:30Z",
-  "stale_after": "2026-11-29T13:39:30Z",
-  "regime_start": "2026-10-21",
-  "regime_days": 31,
+  "generated_at": "2026-11-29T08:16:26Z",
+  "stale_after": "2026-11-30T13:16:26Z",
+  "data_source": "weirdgloop",
+  "price_date": "2026-11-29",
+  "regime_break": "2026-09-30",
+  "regime_start": "2026-08-31",
+  "regime_days": 90,
   "model_tier": "Item-specific",
-  "current_price": 3812,
-  "realized_accuracy": null,
+  "current_price": 3975,
+  "realized_accuracy": {
+    "eval_window_days": 56,
+    "eval_start": "2026-09-28",
+    "eval_end": "2026-11-22",
+    "mae_gp": 130,
+    "mape_pct": 3.6,
+    "directional_pct": 56.2,
+    "baseline_mape_pct": 3.64,
+    "beats_baseline": true,
+    "per_horizon": [
+      {
+        "horizon": 1,
+        "source": "Naive",
+        "mape_pct": 2.08,
+        "baseline_mape_pct": 2.08,
+        "directional_pct": null
+      },
+      {
+        "horizon": 2,
+        "source": "Naive",
+        "mape_pct": 3.037,
+        "baseline_mape_pct": 3.037,
+        "directional_pct": null
+      },
+      {
+        "horizon": 3,
+        "source": "Item-specific",
+        "mape_pct": 3.502,
+        "baseline_mape_pct": 3.655,
+        "directional_pct": 51.8
+      },
+      {
+        "horizon": 4,
+        "source": "Item-specific",
+        "mape_pct": 3.885,
+        "baseline_mape_pct": 4.034,
+        "directional_pct": 60.7
+      },
+      {
+        "horizon": 5,
+        "source": "Naive",
+        "mape_pct": 4.116,
+        "baseline_mape_pct": 4.116,
+        "directional_pct": null
+      },
+      {
+        "horizon": 6,
+        "source": "Naive",
+        "mape_pct": 4.047,
+        "baseline_mape_pct": 4.047,
+        "directional_pct": null
+      },
+      {
+        "horizon": 7,
+        "source": "Naive",
+        "mape_pct": 4.541,
+        "baseline_mape_pct": 4.541,
+        "directional_pct": null
+      }
+    ]
+  },
   "forecast": [
     {
-      "date": "2026-11-28",
-      "predicted_price": 3791,
-      "change_from_now": -21
-    },
-    {
-      "date": "2026-11-29",
-      "predicted_price": 3744,
-      "change_from_now": -68
-    },
-    {
       "date": "2026-11-30",
-      "predicted_price": 3737,
-      "change_from_now": -75
+      "predicted_price": 3975,
+      "change_from_now": 0,
+      "source": "Naive"
     },
     {
       "date": "2026-12-01",
-      "predicted_price": 3714,
-      "change_from_now": -98
+      "predicted_price": 3975,
+      "change_from_now": 0,
+      "source": "Naive"
     },
     {
       "date": "2026-12-02",
-      "predicted_price": 3698,
-      "change_from_now": -114
+      "predicted_price": 4035,
+      "change_from_now": 60,
+      "source": "Item-specific"
     },
     {
       "date": "2026-12-03",
-      "predicted_price": 3666,
-      "change_from_now": -146
+      "predicted_price": 4028,
+      "change_from_now": 53,
+      "source": "Item-specific"
     },
     {
       "date": "2026-12-04",
-      "predicted_price": 3676,
-      "change_from_now": -136
+      "predicted_price": 3975,
+      "change_from_now": 0,
+      "source": "Naive"
+    },
+    {
+      "date": "2026-12-05",
+      "predicted_price": 3975,
+      "change_from_now": 0,
+      "source": "Naive"
+    },
+    {
+      "date": "2026-12-06",
+      "predicted_price": 3975,
+      "change_from_now": 0,
+      "source": "Naive"
     }
   ]
 }
