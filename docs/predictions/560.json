@@ -1,117 +1,117 @@
 {
   "item_id": 560,
   "item_name": "Death rune",
-  "generated_at": "2026-11-30T09:24:15Z",
-  "stale_after": "2026-12-01T14:24:15Z",
+  "generated_at": "2026-12-01T16:59:17Z",
+  "stale_after": "2026-12-02T21:59:17Z",
   "data_source": "weirdgloop",
-  "price_date": "2026-11-30",
+  "price_date": "2026-12-01",
   "regime_break": "2026-02-18",
   "regime_start": "2026-02-18",
-  "regime_days": 285,
+  "regime_days": 286,
   "model_tier": "Global",
-  "current_price": 213,
+  "current_price": 210,
   "realized_accuracy": {
     "eval_window_days": 56,
-    "eval_start": "2026-09-29",
-    "eval_end": "2026-11-23",
+    "eval_start": "2026-09-30",
+    "eval_end": "2026-11-24",
     "mae_gp": 8,
-    "mape_pct": 4.35,
-    "directional_pct": 62.7,
-    "baseline_mape_pct": 4.6,
+    "mape_pct": 4.49,
+    "directional_pct": 67.5,
+    "baseline_mape_pct": 4.75,
     "beats_baseline": true,
     "per_horizon": [
       {
         "horizon": 1,
         "source": "Naive",
-        "mape_pct": 1.558,
-        "baseline_mape_pct": 1.558,
+        "mape_pct": 1.703,
+        "baseline_mape_pct": 1.703,
         "directional_pct": null
       },
       {
         "horizon": 2,
-        "source": "Global",
-        "mape_pct": 2.532,
-        "baseline_mape_pct": 2.597,
-        "directional_pct": 68.0
+        "source": "Item-specific",
+        "mape_pct": 2.729,
+        "baseline_mape_pct": 2.923,
+        "directional_pct": 56.6
       },
       {
         "horizon": 3,
         "source": "Global",
-        "mape_pct": 3.593,
-        "baseline_mape_pct": 3.746,
-        "directional_pct": 66.7
+        "mape_pct": 3.682,
+        "baseline_mape_pct": 3.91,
+        "directional_pct": 75.9
       },
       {
         "horizon": 4,
-        "source": "Item-specific",
-        "mape_pct": 4.603,
-        "baseline_mape_pct": 4.761,
-        "directional_pct": 49.0
+        "source": "Global",
+        "mape_pct": 4.497,
+        "baseline_mape_pct": 4.876,
+        "directional_pct": 73.6
       },
       {
         "horizon": 5,
         "source": "Global",
-        "mape_pct": 5.225,
-        "baseline_mape_pct": 5.603,
-        "directional_pct": 70.4
+        "mape_pct": 5.43,
+        "baseline_mape_pct": 5.766,
+        "directional_pct": 65.4
       },
       {
         "horizon": 6,
         "source": "Global",
-        "mape_pct": 6.149,
-        "baseline_mape_pct": 6.523,
-        "directional_pct": 56.4
+        "mape_pct": 6.443,
+        "baseline_mape_pct": 6.632,
+        "directional_pct": 63.5
       },
       {
         "horizon": 7,
         "source": "Global",
-        "mape_pct": 6.79,
-        "baseline_mape_pct": 7.409,
-        "directional_pct": 65.5
+        "mape_pct": 6.977,
+        "baseline_mape_pct": 7.444,
+        "directional_pct": 69.8
       }
     ]
   },
   "forecast": [
     {
-      "date": "2026-12-01",
-      "predicted_price": 213,
+      "date": "2026-12-02",
+      "predicted_price": 210,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
-      "date": "2026-12-02",
-      "predicted_price": 211,
-      "change_from_now": -2,
-      "source": "Global"
-    },
-    {
       "date": "2026-12-03",
-      "predicted_price": 211,
-      "change_from_now": -2,
-      "source": "Global"
-    },
-    {
-      "date": "2026-12-04",
-      "predicted_price": 213,
-      "change_from_now": 0,
+      "predicted_price": 209,
+      "change_from_now": -1,
       "source": "Item-specific"
     },
     {
+      "date": "2026-12-04",
+      "predicted_price": 209,
+      "change_from_now": -1,
+      "source": "Global"
+    },
+    {
       "date": "2026-12-05",
-      "predicted_price": 213,
+      "predicted_price": 210,
       "change_from_now": 0,
       "source": "Global"
     },
     {
       "date": "2026-12-06",
-      "predicted_price": 213,
-      "change_from_now": 0,
+      "predicted_price": 211,
+      "change_from_now": 1,
       "source": "Global"
     },
     {
       "date": "2026-12-07",
-      "predicted_price": 214,
-      "change_from_now": 1,
+      "predicted_price": 208,
+      "change_from_now": -2,
+      "source": "Global"
+    },
+    {
+      "date": "2026-12-08",
+      "predicted_price": 209,
+      "change_from_now": -1,
       "source": "Global"
     }
   ]

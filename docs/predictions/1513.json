@@ -1,116 +1,116 @@
 {
   "item_id": 1513,
   "item_name": "Magic logs",
-  "generated_at": "2026-11-30T09:25:03Z",
-  "stale_after": "2026-12-01T14:25:03Z",
+  "generated_at": "2026-12-01T17:00:06Z",
+  "stale_after": "2026-12-02T22:00:06Z",
   "data_source": "weirdgloop",
-  "price_date": "2026-11-30",
-  "regime_break": "2026-10-18",
-  "regime_start": "2026-09-01",
+  "price_date": "2026-12-01",
+  "regime_break": "2026-10-16",
+  "regime_start": "2026-09-02",
   "regime_days": 90,
-  "model_tier": "Item-specific",
-  "current_price": 634,
+  "model_tier": "Naive",
+  "current_price": 631,
   "realized_accuracy": {
     "eval_window_days": 56,
-    "eval_start": "2026-09-29",
-    "eval_end": "2026-11-23",
-    "mae_gp": 15,
-    "mape_pct": 2.35,
-    "directional_pct": 61.2,
-    "baseline_mape_pct": 2.38,
-    "beats_baseline": true,
+    "eval_start": "2026-09-30",
+    "eval_end": "2026-11-24",
+    "mae_gp": 17,
+    "mape_pct": 2.67,
+    "directional_pct": null,
+    "baseline_mape_pct": 2.67,
+    "beats_baseline": false,
     "per_horizon": [
       {
         "horizon": 1,
         "source": "Naive",
-        "mape_pct": 1.462,
-        "baseline_mape_pct": 1.462,
+        "mape_pct": 1.478,
+        "baseline_mape_pct": 1.478,
         "directional_pct": null
       },
       {
         "horizon": 2,
-        "source": "Item-specific",
-        "mape_pct": 1.647,
-        "baseline_mape_pct": 1.689,
-        "directional_pct": 54.5
+        "source": "Naive",
+        "mape_pct": 2.151,
+        "baseline_mape_pct": 2.151,
+        "directional_pct": null
       },
       {
         "horizon": 3,
-        "source": "Item-specific",
-        "mape_pct": 2.122,
-        "baseline_mape_pct": 2.169,
-        "directional_pct": 61.8
+        "source": "Naive",
+        "mape_pct": 2.656,
+        "baseline_mape_pct": 2.656,
+        "directional_pct": null
       },
       {
         "horizon": 4,
-        "source": "Item-specific",
-        "mape_pct": 2.32,
-        "baseline_mape_pct": 2.433,
-        "directional_pct": 67.3
+        "source": "Naive",
+        "mape_pct": 2.832,
+        "baseline_mape_pct": 2.832,
+        "directional_pct": null
       },
       {
         "horizon": 5,
         "source": "Naive",
-        "mape_pct": 2.747,
-        "baseline_mape_pct": 2.747,
+        "mape_pct": 3.067,
+        "baseline_mape_pct": 3.067,
         "directional_pct": null
       },
       {
         "horizon": 6,
         "source": "Naive",
-        "mape_pct": 2.936,
-        "baseline_mape_pct": 2.936,
+        "mape_pct": 3.085,
+        "baseline_mape_pct": 3.085,
         "directional_pct": null
       },
       {
         "horizon": 7,
         "source": "Naive",
-        "mape_pct": 3.207,
-        "baseline_mape_pct": 3.207,
+        "mape_pct": 3.453,
+        "baseline_mape_pct": 3.453,
         "directional_pct": null
       }
     ]
   },
   "forecast": [
     {
-      "date": "2026-12-01",
-      "predicted_price": 634,
+      "date": "2026-12-02",
+      "predicted_price": 631,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
-      "date": "2026-12-02",
-      "predicted_price": 635,
-      "change_from_now": 1,
-      "source": "Item-specific"
-    },
-    {
       "date": "2026-12-03",
-      "predicted_price": 630,
-      "change_from_now": -4,
-      "source": "Item-specific"
+      "predicted_price": 631,
+      "change_from_now": 0,
+      "source": "Naive"
     },
     {
       "date": "2026-12-04",
-      "predicted_price": 629,
-      "change_from_now": -5,
-      "source": "Item-specific"
+      "predicted_price": 631,
+      "change_from_now": 0,
+      "source": "Naive"
     },
     {
       "date": "2026-12-05",
-      "predicted_price": 634,
+      "predicted_price": 631,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-06",
-      "predicted_price": 634,
+      "predicted_price": 631,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-07",
-      "predicted_price": 634,
+      "predicted_price": 631,
+      "change_from_now": 0,
+      "source": "Naive"
+    },
+    {
+      "date": "2026-12-08",
+      "predicted_price": 631,
       "change_from_now": 0,
       "source": "Naive"
     }

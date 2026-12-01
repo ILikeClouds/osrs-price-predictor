@@ -1,116 +1,116 @@
 {
   "item_id": 385,
   "item_name": "Shark",
-  "generated_at": "2026-11-30T09:25:02Z",
-  "stale_after": "2026-12-01T14:25:02Z",
+  "generated_at": "2026-12-01T16:59:58Z",
+  "stale_after": "2026-12-02T21:59:58Z",
   "data_source": "weirdgloop",
-  "price_date": "2026-11-30",
-  "regime_break": "2026-11-06",
-  "regime_start": "2026-09-01",
+  "price_date": "2026-12-01",
+  "regime_break": "2026-10-20",
+  "regime_start": "2026-09-02",
   "regime_days": 90,
-  "model_tier": "Naive",
-  "current_price": 733,
+  "model_tier": "Item-specific",
+  "current_price": 732,
   "realized_accuracy": {
     "eval_window_days": 56,
-    "eval_start": "2026-09-29",
-    "eval_end": "2026-11-23",
+    "eval_start": "2026-09-30",
+    "eval_end": "2026-11-24",
     "mae_gp": 28,
-    "mape_pct": 3.53,
-    "directional_pct": null,
-    "baseline_mape_pct": 3.53,
-    "beats_baseline": false,
+    "mape_pct": 3.48,
+    "directional_pct": 55.6,
+    "baseline_mape_pct": 3.49,
+    "beats_baseline": true,
     "per_horizon": [
       {
         "horizon": 1,
         "source": "Naive",
-        "mape_pct": 1.883,
-        "baseline_mape_pct": 1.883,
+        "mape_pct": 2.015,
+        "baseline_mape_pct": 2.015,
         "directional_pct": null
       },
       {
         "horizon": 2,
-        "source": "Naive",
-        "mape_pct": 2.847,
-        "baseline_mape_pct": 2.847,
-        "directional_pct": null
+        "source": "Item-specific",
+        "mape_pct": 2.86,
+        "baseline_mape_pct": 2.962,
+        "directional_pct": 55.6
       },
       {
         "horizon": 3,
         "source": "Naive",
-        "mape_pct": 3.323,
-        "baseline_mape_pct": 3.323,
+        "mape_pct": 3.552,
+        "baseline_mape_pct": 3.552,
         "directional_pct": null
       },
       {
         "horizon": 4,
         "source": "Naive",
-        "mape_pct": 3.516,
-        "baseline_mape_pct": 3.516,
+        "mape_pct": 3.755,
+        "baseline_mape_pct": 3.755,
         "directional_pct": null
       },
       {
         "horizon": 5,
         "source": "Naive",
-        "mape_pct": 4.033,
-        "baseline_mape_pct": 4.033,
+        "mape_pct": 3.784,
+        "baseline_mape_pct": 3.784,
         "directional_pct": null
       },
       {
         "horizon": 6,
         "source": "Naive",
-        "mape_pct": 4.34,
-        "baseline_mape_pct": 4.34,
+        "mape_pct": 3.953,
+        "baseline_mape_pct": 3.953,
         "directional_pct": null
       },
       {
         "horizon": 7,
         "source": "Naive",
-        "mape_pct": 4.758,
-        "baseline_mape_pct": 4.758,
+        "mape_pct": 4.409,
+        "baseline_mape_pct": 4.409,
         "directional_pct": null
       }
     ]
   },
   "forecast": [
     {
-      "date": "2026-12-01",
-      "predicted_price": 733,
-      "change_from_now": 0,
-      "source": "Naive"
-    },
-    {
       "date": "2026-12-02",
-      "predicted_price": 733,
+      "predicted_price": 732,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-03",
-      "predicted_price": 733,
-      "change_from_now": 0,
-      "source": "Naive"
+      "predicted_price": 727,
+      "change_from_now": -5,
+      "source": "Item-specific"
     },
     {
       "date": "2026-12-04",
-      "predicted_price": 733,
+      "predicted_price": 732,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-05",
-      "predicted_price": 733,
+      "predicted_price": 732,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-06",
-      "predicted_price": 733,
+      "predicted_price": 732,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-07",
-      "predicted_price": 733,
+      "predicted_price": 732,
+      "change_from_now": 0,
+      "source": "Naive"
+    },
+    {
+      "date": "2026-12-08",
+      "predicted_price": 732,
       "change_from_now": 0,
       "source": "Naive"
     }

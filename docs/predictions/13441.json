@@ -1,118 +1,118 @@
 {
   "item_id": 13441,
   "item_name": "Anglerfish",
-  "generated_at": "2026-11-30T09:25:12Z",
-  "stale_after": "2026-12-01T14:25:12Z",
+  "generated_at": "2026-12-01T17:00:04Z",
+  "stale_after": "2026-12-02T22:00:04Z",
   "data_source": "weirdgloop",
-  "price_date": "2026-11-30",
+  "price_date": "2026-12-01",
   "regime_break": "2026-09-05",
-  "regime_start": "2026-09-01",
+  "regime_start": "2026-09-02",
   "regime_days": 90,
-  "model_tier": "Item-specific",
-  "current_price": 1416,
+  "model_tier": "Naive",
+  "current_price": 1435,
   "realized_accuracy": {
     "eval_window_days": 56,
-    "eval_start": "2026-09-29",
-    "eval_end": "2026-11-23",
-    "mae_gp": 67,
-    "mape_pct": 4.52,
-    "directional_pct": 57.7,
-    "baseline_mape_pct": 4.7,
-    "beats_baseline": true,
+    "eval_start": "2026-09-30",
+    "eval_end": "2026-11-24",
+    "mae_gp": 63,
+    "mape_pct": 4.23,
+    "directional_pct": null,
+    "baseline_mape_pct": 4.23,
+    "beats_baseline": false,
     "per_horizon": [
       {
         "horizon": 1,
         "source": "Naive",
-        "mape_pct": 2.406,
-        "baseline_mape_pct": 2.406,
+        "mape_pct": 2.196,
+        "baseline_mape_pct": 2.196,
         "directional_pct": null
       },
       {
         "horizon": 2,
         "source": "Naive",
-        "mape_pct": 3.757,
-        "baseline_mape_pct": 3.757,
+        "mape_pct": 3.408,
+        "baseline_mape_pct": 3.408,
         "directional_pct": null
       },
       {
         "horizon": 3,
-        "source": "Item-specific",
-        "mape_pct": 4.354,
-        "baseline_mape_pct": 4.588,
-        "directional_pct": 58.2
+        "source": "Naive",
+        "mape_pct": 3.93,
+        "baseline_mape_pct": 3.93,
+        "directional_pct": null
       },
       {
         "horizon": 4,
-        "source": "Item-specific",
-        "mape_pct": 5.009,
-        "baseline_mape_pct": 5.176,
-        "directional_pct": 57.1
+        "source": "Naive",
+        "mape_pct": 4.634,
+        "baseline_mape_pct": 4.634,
+        "directional_pct": null
       },
       {
         "horizon": 5,
-        "source": "Item-specific",
-        "mape_pct": 5.073,
-        "baseline_mape_pct": 5.34,
-        "directional_pct": 58.9
+        "source": "Naive",
+        "mape_pct": 4.902,
+        "baseline_mape_pct": 4.902,
+        "directional_pct": null
       },
       {
         "horizon": 6,
-        "source": "Global",
-        "mape_pct": 5.378,
-        "baseline_mape_pct": 5.675,
-        "directional_pct": 62.5
+        "source": "Naive",
+        "mape_pct": 5.102,
+        "baseline_mape_pct": 5.102,
+        "directional_pct": null
       },
       {
         "horizon": 7,
-        "source": "Item-specific",
-        "mape_pct": 5.68,
-        "baseline_mape_pct": 5.923,
-        "directional_pct": 51.8
+        "source": "Naive",
+        "mape_pct": 5.456,
+        "baseline_mape_pct": 5.456,
+        "directional_pct": null
       }
     ]
   },
   "forecast": [
     {
-      "date": "2026-12-01",
-      "predicted_price": 1416,
-      "change_from_now": 0,
-      "source": "Naive"
-    },
-    {
       "date": "2026-12-02",
-      "predicted_price": 1416,
+      "predicted_price": 1435,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-03",
-      "predicted_price": 1415,
-      "change_from_now": -1,
-      "source": "Item-specific"
+      "predicted_price": 1435,
+      "change_from_now": 0,
+      "source": "Naive"
     },
     {
       "date": "2026-12-04",
-      "predicted_price": 1413,
-      "change_from_now": -3,
-      "source": "Item-specific"
+      "predicted_price": 1435,
+      "change_from_now": 0,
+      "source": "Naive"
     },
     {
       "date": "2026-12-05",
-      "predicted_price": 1422,
-      "change_from_now": 6,
-      "source": "Item-specific"
+      "predicted_price": 1435,
+      "change_from_now": 0,
+      "source": "Naive"
     },
     {
       "date": "2026-12-06",
-      "predicted_price": 1419,
-      "change_from_now": 3,
-      "source": "Global"
+      "predicted_price": 1435,
+      "change_from_now": 0,
+      "source": "Naive"
     },
     {
       "date": "2026-12-07",
-      "predicted_price": 1409,
-      "change_from_now": -7,
-      "source": "Item-specific"
+      "predicted_price": 1435,
+      "change_from_now": 0,
+      "source": "Naive"
+    },
+    {
+      "date": "2026-12-08",
+      "predicted_price": 1435,
+      "change_from_now": 0,
+      "source": "Naive"
     }
   ]
 }
