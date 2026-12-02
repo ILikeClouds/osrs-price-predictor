@@ -1,116 +1,116 @@
 {
   "item_id": 565,
   "item_name": "Blood rune",
-  "generated_at": "2026-12-01T16:59:14Z",
-  "stale_after": "2026-12-02T21:59:14Z",
+  "generated_at": "2026-12-02T22:21:04Z",
+  "stale_after": "2026-12-04T03:21:04Z",
   "data_source": "weirdgloop",
-  "price_date": "2026-12-01",
+  "price_date": "2026-12-02",
   "regime_break": "2026-08-03",
   "regime_start": "2026-08-03",
-  "regime_days": 120,
-  "model_tier": "Global",
-  "current_price": 315,
+  "regime_days": 121,
+  "model_tier": "Naive",
+  "current_price": 304,
   "realized_accuracy": {
     "eval_window_days": 56,
-    "eval_start": "2026-09-30",
-    "eval_end": "2026-11-24",
+    "eval_start": "2026-10-01",
+    "eval_end": "2026-11-25",
     "mae_gp": 8,
-    "mape_pct": 2.42,
-    "directional_pct": 67.7,
-    "baseline_mape_pct": 2.44,
-    "beats_baseline": true,
+    "mape_pct": 2.5,
+    "directional_pct": null,
+    "baseline_mape_pct": 2.5,
+    "beats_baseline": false,
     "per_horizon": [
       {
         "horizon": 1,
         "source": "Naive",
-        "mape_pct": 1.09,
-        "baseline_mape_pct": 1.09,
+        "mape_pct": 1.222,
+        "baseline_mape_pct": 1.222,
         "directional_pct": null
       },
       {
         "horizon": 2,
         "source": "Naive",
-        "mape_pct": 1.667,
-        "baseline_mape_pct": 1.667,
+        "mape_pct": 1.93,
+        "baseline_mape_pct": 1.93,
         "directional_pct": null
       },
       {
         "horizon": 3,
-        "source": "Global",
-        "mape_pct": 2.076,
-        "baseline_mape_pct": 2.178,
-        "directional_pct": 71.2
+        "source": "Naive",
+        "mape_pct": 2.339,
+        "baseline_mape_pct": 2.339,
+        "directional_pct": null
       },
       {
         "horizon": 4,
-        "source": "Global",
+        "source": "Naive",
         "mape_pct": 2.636,
-        "baseline_mape_pct": 2.704,
-        "directional_pct": 64.2
+        "baseline_mape_pct": 2.636,
+        "directional_pct": null
       },
       {
         "horizon": 5,
         "source": "Naive",
-        "mape_pct": 2.983,
-        "baseline_mape_pct": 2.983,
+        "mape_pct": 2.889,
+        "baseline_mape_pct": 2.889,
         "directional_pct": null
       },
       {
         "horizon": 6,
         "source": "Naive",
-        "mape_pct": 3.15,
-        "baseline_mape_pct": 3.15,
+        "mape_pct": 3.081,
+        "baseline_mape_pct": 3.081,
         "directional_pct": null
       },
       {
         "horizon": 7,
         "source": "Naive",
-        "mape_pct": 3.33,
-        "baseline_mape_pct": 3.33,
+        "mape_pct": 3.387,
+        "baseline_mape_pct": 3.387,
         "directional_pct": null
       }
     ]
   },
   "forecast": [
     {
-      "date": "2026-12-02",
-      "predicted_price": 315,
-      "change_from_now": 0,
-      "source": "Naive"
-    },
-    {
       "date": "2026-12-03",
-      "predicted_price": 315,
+      "predicted_price": 304,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-04",
-      "predicted_price": 315,
+      "predicted_price": 304,
       "change_from_now": 0,
-      "source": "Global"
+      "source": "Naive"
     },
     {
       "date": "2026-12-05",
-      "predicted_price": 315,
+      "predicted_price": 304,
       "change_from_now": 0,
-      "source": "Global"
+      "source": "Naive"
     },
     {
       "date": "2026-12-06",
-      "predicted_price": 315,
+      "predicted_price": 304,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-07",
-      "predicted_price": 315,
+      "predicted_price": 304,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-08",
-      "predicted_price": 315,
+      "predicted_price": 304,
+      "change_from_now": 0,
+      "source": "Naive"
+    },
+    {
+      "date": "2026-12-09",
+      "predicted_price": 304,
       "change_from_now": 0,
       "source": "Naive"
     }

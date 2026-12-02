@@ -1,20 +1,20 @@
 {
   "item_id": 20997,
   "item_name": "Twisted bow",
-  "generated_at": "2026-12-01T16:59:15Z",
-  "stale_after": "2026-12-02T21:59:15Z",
+  "generated_at": "2026-12-02T22:21:09Z",
+  "stale_after": "2026-12-04T03:21:09Z",
   "data_source": "weirdgloop",
-  "price_date": "2026-12-01",
+  "price_date": "2026-12-02",
   "regime_break": null,
-  "regime_start": "2024-12-01",
+  "regime_start": "2024-12-02",
   "regime_days": 730,
   "model_tier": "Naive",
-  "current_price": 1399356990,
+  "current_price": 1400824301,
   "realized_accuracy": {
     "eval_window_days": 56,
-    "eval_start": "2026-09-30",
-    "eval_end": "2026-11-24",
-    "mae_gp": 23245541,
+    "eval_start": "2026-10-01",
+    "eval_end": "2026-11-25",
+    "mae_gp": 23218196,
     "mape_pct": 1.65,
     "directional_pct": null,
     "baseline_mape_pct": 1.65,
@@ -23,94 +23,94 @@
       {
         "horizon": 1,
         "source": "Naive",
-        "mape_pct": 0.859,
-        "baseline_mape_pct": 0.859,
+        "mape_pct": 0.794,
+        "baseline_mape_pct": 0.794,
         "directional_pct": null
       },
       {
         "horizon": 2,
         "source": "Naive",
-        "mape_pct": 1.291,
-        "baseline_mape_pct": 1.291,
+        "mape_pct": 1.319,
+        "baseline_mape_pct": 1.319,
         "directional_pct": null
       },
       {
         "horizon": 3,
         "source": "Naive",
-        "mape_pct": 1.557,
-        "baseline_mape_pct": 1.557,
+        "mape_pct": 1.699,
+        "baseline_mape_pct": 1.699,
         "directional_pct": null
       },
       {
         "horizon": 4,
         "source": "Naive",
-        "mape_pct": 1.732,
-        "baseline_mape_pct": 1.732,
+        "mape_pct": 1.881,
+        "baseline_mape_pct": 1.881,
         "directional_pct": null
       },
       {
         "horizon": 5,
         "source": "Naive",
-        "mape_pct": 1.944,
-        "baseline_mape_pct": 1.944,
+        "mape_pct": 1.923,
+        "baseline_mape_pct": 1.923,
         "directional_pct": null
       },
       {
         "horizon": 6,
         "source": "Naive",
-        "mape_pct": 2.041,
-        "baseline_mape_pct": 2.041,
+        "mape_pct": 1.938,
+        "baseline_mape_pct": 1.938,
         "directional_pct": null
       },
       {
         "horizon": 7,
         "source": "Naive",
-        "mape_pct": 2.101,
-        "baseline_mape_pct": 2.101,
+        "mape_pct": 1.979,
+        "baseline_mape_pct": 1.979,
         "directional_pct": null
       }
     ]
   },
   "forecast": [
     {
-      "date": "2026-12-02",
-      "predicted_price": 1399356990,
-      "change_from_now": 0,
-      "source": "Naive"
-    },
-    {
       "date": "2026-12-03",
-      "predicted_price": 1399356990,
+      "predicted_price": 1400824301,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-04",
-      "predicted_price": 1399356990,
+      "predicted_price": 1400824301,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-05",
-      "predicted_price": 1399356990,
+      "predicted_price": 1400824301,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-06",
-      "predicted_price": 1399356990,
+      "predicted_price": 1400824301,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-07",
-      "predicted_price": 1399356990,
+      "predicted_price": 1400824301,
       "change_from_now": 0,
       "source": "Naive"
     },
     {
       "date": "2026-12-08",
-      "predicted_price": 1399356990,
+      "predicted_price": 1400824301,
+      "change_from_now": 0,
+      "source": "Naive"
+    },
+    {
+      "date": "2026-12-09",
+      "predicted_price": 1400824301,
       "change_from_now": 0,
       "source": "Naive"
     }
