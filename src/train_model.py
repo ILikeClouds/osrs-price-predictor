@@ -1,21 +1,29 @@
 """
 train_model.py
 ──────────────
-Walk-forward backtest that decides, per horizon, which forecaster to trust.
+Walk-forward backtest that decides, per horizon, which forecaster to trust
+and how far to trust it.
 
-For each of the last EVAL_DAYS forecast origins (refitting once a week) we
-score three forecasters on the h-day-ahead price:
+Over the last EVAL_DAYS forecast origins (12 months, refitting every
+REFIT_EVERY days, using only data known at each origin) we score:
 
   naive          — price stays where it is today (the baseline to beat)
-  item-specific  — Random Forest trained on this item's own window
+  item-specific  — Random Forest on up to TRAIN_DAYS of this item's history,
+                   older rows down-weighted (see common.training_set)
   global         — the cross-item model's *eval* copy, which was trained
                    only on data before the backtest period (no leakage)
 
+Each model's predicted move is shrunk toward "no change" by a factor k
+(common.crossfit_shrink): scores use k learned on the *other* half of the
+backtest, the live forecast uses k learned on all of it.
+
 A model is used for horizon h only if its MAPE is at least 2% lower than the
 naive baseline's (BASELINE_MARGIN); otherwise the forecast falls back to naive.
+The chosen source's backtest hit rate (within ±CONF_TOLERANCE) becomes that
+day's confidence score.
 
 Outputs:
-  data/backtest.json         — per-horizon scores + chosen source (read by predict_trends.py)
+  data/backtest.json         — per-horizon scores, chosen source, shrink factor
   output/metrics_{id}.csv    — one row per horizon, merged into data/history/metrics_log.csv
 """
 
@@ -30,41 +38,28 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 
 from common import (BASELINE_MARGIN, EVAL_DAYS, FEATURES, HORIZONS,
-                    ITEM_MODEL_PARAMS, MAX_WINDOW_DAYS, MIN_WINDOW_DAYS,
-                    REFIT_EVERY, TARGETS, load_json, score)
+                    ITEM_MODEL_PARAMS, REFIT_EVERY, TARGETS, crossfit_shrink,
+                    load_json, score, training_set)
 
 METRICS_HEADER = ['date', 'item', 'item_id', 'horizon', 'source',
                   'naive_mape', 'item_mape', 'global_mape',
                   'naive_dir', 'item_dir', 'global_dir',
-                  'eval_days', 'regime_days', 'regime_start']
+                  'eval_days', 'regime_days', 'regime_start',
+                  'item_shrink', 'global_shrink', 'confidence_pct']
 
 
-def train_window_start(origin: pd.Timestamp, regime_start: pd.Timestamp,
-                       first_date: pd.Timestamp) -> pd.Timestamp:
-    """Same window rule as production, evaluated as of `origin`."""
-    lo = max(regime_start, origin - pd.Timedelta(days=MAX_WINDOW_DAYS))
-    lo = min(lo, origin - pd.Timedelta(days=MIN_WINDOW_DAYS))
-    return max(lo, first_date)
-
-
-def backtest_item_model(df: pd.DataFrame, origins: pd.DataFrame,
-                        regime_start: pd.Timestamp) -> dict:
+def backtest_item_model(df: pd.DataFrame, origins: pd.DataFrame) -> dict:
     """Return {h: predicted returns aligned with `origins`}."""
     preds = {h: np.full(len(origins), np.nan) for h in HORIZONS}
-    first_date = df['date'].min()
-
     for start in range(0, len(origins), REFIT_EVERY):
         block  = origins.iloc[start:start + REFIT_EVERY]
         origin = block['date'].iloc[0]
-        lo     = train_window_start(origin, regime_start, first_date)
         for h in HORIZONS:
-            # only rows whose h-day target was already known at `origin`
-            tr = df[(df['date'] >= lo) &
-                    (df['date'] <= origin - pd.Timedelta(days=h))].dropna(subset=[f'target_ret_{h}'])
-            if len(tr) < 30:
+            tr, w = training_set(df, origin, h)
+            if len(tr) < 60:
                 continue
             m = RandomForestRegressor(**ITEM_MODEL_PARAMS)
-            m.fit(tr[FEATURES], tr[f'target_ret_{h}'])
+            m.fit(tr[FEATURES], tr[f'target_ret_{h}'], sample_weight=w)
             preds[h][start:start + len(block)] = m.predict(block[FEATURES])
     return preds
 
@@ -87,10 +82,9 @@ if __name__ == "__main__":
     output_dir   = os.path.join(project_root, 'output')
     os.makedirs(output_dir, exist_ok=True)
 
-    config       = load_json(os.path.join(project_root, 'config.json'), {})
-    item_id      = config.get('item_id', 0)
-    item_name    = config.get('item_name', 'Unknown')
-    regime_start = pd.to_datetime(config['regime_start'])
+    config    = load_json(os.path.join(project_root, 'config.json'), {})
+    item_id   = config.get('item_id', 0)
+    item_name = config.get('item_name', 'Unknown')
 
     df = pd.read_csv(os.path.join(data_dir, 'features.csv'), parse_dates=['date'])
     complete = df.dropna(subset=TARGETS)
@@ -106,30 +100,36 @@ if __name__ == "__main__":
         with open(bundle_path, 'rb') as f:
             bundle = pickle.load(f)
 
-    item_preds   = backtest_item_model(df, origins, regime_start)
+    item_preds   = backtest_item_model(df, origins)
     global_preds = backtest_global_model(bundle, origins)
 
     anchor  = origins['price'].values.astype(float)
     results = {}
-    print(f"\n{'h':>2}  {'naive':>7}  {'item':>7}  {'global':>7}  → source")
+    print(f"\n{'h':>2}  {'naive':>7}  {'item':>7}  {'global':>7}  → source  (shrink, conf)")
     for h in HORIZONS:
         actual = origins[f'target_ret_{h}'].values
-        res = {'naive': score(np.zeros_like(actual), actual, anchor)}
+        res    = {'naive': score(np.zeros_like(actual), actual, anchor)}
+        shrink = {}
 
-        if not np.isnan(item_preds[h]).any():
-            res['item'] = score(item_preds[h], actual, anchor)
-        if h in global_preds:
-            res['global'] = score(global_preds[h], actual, anchor)
+        for name, preds in (('item', item_preds.get(h)), ('global', global_preds.get(h))):
+            if preds is None or np.isnan(preds).any():
+                continue
+            scored, k    = crossfit_shrink(preds, actual)
+            res[name]    = score(scored, actual, anchor)
+            shrink[name] = k
 
         naive_mape = res['naive']['mape_pct']
         models = {k: v['mape_pct'] for k, v in res.items() if k != 'naive'}
         best   = min(models, key=models.get) if models else None
         chosen = best if best and models[best] <= BASELINE_MARGIN * naive_mape else 'naive'
-        res['chosen'] = chosen
+        res['chosen']         = chosen
+        res['shrink']         = shrink
+        res['confidence_pct'] = res[chosen]['within_tol_pct']
         results[h] = res
 
         fmt = lambda k: f"{res[k]['mape_pct']:6.2f}%" if k in res else "    n/a"
-        print(f"{h:>2}  {fmt('naive')}  {fmt('item')}  {fmt('global')}  → {chosen}")
+        print(f"{h:>2}  {fmt('naive')}  {fmt('item')}  {fmt('global')}  → {chosen:6}  "
+              f"({shrink.get(chosen, '-')}, {res['confidence_pct']}%)")
 
     backtest = {
         'eval_start': origins['date'].min().strftime('%Y-%m-%d'),
@@ -155,5 +155,7 @@ if __name__ == "__main__":
                         g(r, 'naive', 'directional_pct'), g(r, 'item', 'directional_pct'),
                         g(r, 'global', 'directional_pct'),
                         len(origins), config.get('regime_days', ''),
-                        config.get('regime_start', '')])
+                        config.get('regime_start', ''),
+                        r['shrink'].get('item', ''), r['shrink'].get('global', ''),
+                        r['confidence_pct']])
     print(f"\nMetrics → {metrics_path}")

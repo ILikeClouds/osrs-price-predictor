@@ -4,9 +4,13 @@ predict_trends.py
 Produce the 7-day forecast, anchored on the latest known price.
 
 For each horizon h the source picked by train_model.py's backtest is used:
-  item    — item-specific Random Forest, retrained on the full window
+  item    — item-specific Random Forest, retrained on the recency-weighted window
   global  — the cross-item model (full copy)
   naive   — today's price (when no model beat the baseline)
+
+Model moves are multiplied by the backtest's shrink factor, and every day
+carries a confidence score: how often, over the last 12 months of backtesting,
+that day's forecast landed within ±2% of the real price.
 
 Writes output/{item_id}.json (moved to docs/predictions/ by the workflow)
 and output/price_trend_forecast.png.
@@ -26,9 +30,18 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 
-from common import FEATURES, HORIZONS, ITEM_MODEL_PARAMS, load_json
+from common import (CONF_TOLERANCE, FEATURES, HORIZONS, ITEM_MODEL_PARAMS,
+                    load_json, training_set)
 
 TIER_LABELS = {'item': 'Item-specific', 'global': 'Global', 'naive': 'Naive'}
+
+
+def confidence_label(pct: float) -> str:
+    if pct >= 70:
+        return 'High'
+    if pct >= 40:
+        return 'Medium'
+    return 'Low'
 
 
 def summarise_accuracy(backtest: dict, sources: dict) -> dict:
@@ -49,6 +62,8 @@ def summarise_accuracy(backtest: dict, sources: dict) -> dict:
             'mape_pct':        s['mape_pct'],
             'baseline_mape_pct': r['naive']['mape_pct'],
             'directional_pct': s['directional_pct'],
+            'confidence_pct':  r['confidence_pct'],
+            'shrink':          r.get('shrink', {}).get(src),
         })
     mape = float(np.mean([u[0] for u in used]))
     bmape = float(np.mean(base))
@@ -61,6 +76,7 @@ def summarise_accuracy(backtest: dict, sources: dict) -> dict:
         'directional_pct':   round(float(np.mean(dirs)), 1) if dirs else None,
         'baseline_mape_pct': round(bmape, 2),
         'beats_baseline':    mape < bmape,
+        'confidence_tolerance_pct': round(CONF_TOLERANCE * 100, 1),
         'per_horizon':       per_h,
     }
 
@@ -81,7 +97,6 @@ if __name__ == "__main__":
 
     item_id      = config['item_id']
     item_name    = config['item_name']
-    regime_start = pd.to_datetime(config['regime_start'])
 
     df     = pd.read_csv(os.path.join(data_dir, 'features.csv'), parse_dates=['date'])
     latest = df.iloc[[-1]]
@@ -95,29 +110,33 @@ if __name__ == "__main__":
         with open(os.path.join(models_dir, 'global_model.pkl'), 'rb') as f:
             bundle = pickle.load(f)
 
-    window = df[df['date'] >= regime_start]
     pred_ret = {}
     for h in HORIZONS:
         src = sources[h]
+        k   = backtest['horizons'][str(h)].get('shrink', {}).get(src, 1.0)
         if src == 'item':
-            tr = window.dropna(subset=[f'target_ret_{h}'])
-            m  = RandomForestRegressor(**ITEM_MODEL_PARAMS)
-            m.fit(tr[FEATURES], tr[f'target_ret_{h}'])
-            pred_ret[h] = float(m.predict(latest[FEATURES])[0])
+            # last_date + 1 day so rows whose target resolved today are included
+            tr, w = training_set(df, last_date + pd.Timedelta(days=1), h)
+            m = RandomForestRegressor(**ITEM_MODEL_PARAMS)
+            m.fit(tr[FEATURES], tr[f'target_ret_{h}'], sample_weight=w)
+            pred_ret[h] = k * float(m.predict(latest[FEATURES])[0])
         elif src == 'global':
-            pred_ret[h] = float(bundle['models'][h].predict(latest[FEATURES])[0])
+            pred_ret[h] = k * float(bundle['models'][h].predict(latest[FEATURES])[0])
         else:
             pred_ret[h] = 0.0
 
     current_price = int(round(anchor))
     forecast = []
     for h in HORIZONS:
-        p = int(round(anchor * (1 + pred_ret[h])))
+        p    = int(round(anchor * (1 + pred_ret[h])))
+        conf = backtest['horizons'][str(h)]['confidence_pct']
         forecast.append({
-            'date':            (last_date + pd.Timedelta(days=h)).strftime('%Y-%m-%d'),
-            'predicted_price': p,
-            'change_from_now': p - current_price,
-            'source':          TIER_LABELS[sources[h]],
+            'date':             (last_date + pd.Timedelta(days=h)).strftime('%Y-%m-%d'),
+            'predicted_price':  p,
+            'change_from_now':  p - current_price,
+            'source':           TIER_LABELS[sources[h]],
+            'confidence_pct':   conf,
+            'confidence_label': confidence_label(conf),
         })
 
     model_sources = [s for s in sources.values() if s != 'naive']
@@ -129,7 +148,8 @@ if __name__ == "__main__":
           f"{current_price:,} GP) ===")
     for f_ in forecast:
         print(f"  {f_['date']}: {f_['predicted_price']:>14,} GP  "
-              f"({f_['change_from_now']:+,})  [{f_['source']}]")
+              f"({f_['change_from_now']:+,})  [{f_['source']}]  "
+              f"conf {f_['confidence_pct']:.0f}% ({f_['confidence_label']})")
     print(f"Backtest MAPE {accuracy['mape_pct']}% vs naive {accuracy['baseline_mape_pct']}%")
 
     # ── Prediction JSON (schema is backwards-compatible with the plugin) ────
@@ -141,7 +161,6 @@ if __name__ == "__main__":
         'stale_after':       (now_utc + timedelta(hours=29)).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'data_source':       config.get('data_source'),
         'price_date':        last_date.strftime('%Y-%m-%d'),
-        'regime_break':      config.get('regime_break'),
         'regime_start':      config['regime_start'],
         'regime_days':       config['regime_days'],
         'model_tier':        tier_label,
@@ -163,9 +182,6 @@ if __name__ == "__main__":
     ax.plot(recent['date'], recent['price'], label='Actual price', color='black', linewidth=2)
     ax.plot(pred_dates, pred_prices, label=f'7-day forecast ({tier_label})',
             color='blue', linestyle='--', linewidth=2, marker='o')
-    if regime_start >= recent['date'].min():
-        ax.axvline(regime_start, color='red', linestyle=':', linewidth=1.5, alpha=0.7,
-                   label=f"Training window start ({config['regime_start']})")
     ax.axvspan(last_date, pred_dates[-1], alpha=0.05, color='blue')
     ax.annotate(
         f"Backtest ({accuracy['eval_window_days']}d): MAPE {accuracy['mape_pct']:.2f}% "

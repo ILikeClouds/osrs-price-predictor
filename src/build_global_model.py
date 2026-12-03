@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
-from common import EVAL_DAYS, FEATURES, HORIZONS, TARGETS
+from common import EVAL_DAYS, FEATURES, HALF_LIFE_DAYS, HORIZONS, TARGETS, TRAIN_DAYS
 
 MIN_ITEMS = 2
 MIN_ROWS  = 500
@@ -67,9 +67,12 @@ def load_histories(history_dir: str):
     return combined
 
 
-def fit(df: pd.DataFrame, h: int):
+def fit(df: pd.DataFrame, h: int, ref_date: pd.Timestamp):
+    """Fit on up to TRAIN_DAYS before ref_date, recency-weighted like the item models."""
+    df  = df[df['date'] >= ref_date - pd.Timedelta(days=TRAIN_DAYS)]
+    age = (ref_date - df['date']).dt.days.values
     m = HistGradientBoostingRegressor(**GLOBAL_PARAMS)
-    m.fit(df[FEATURES], df[f'target_ret_{h}'])
+    m.fit(df[FEATURES], df[f'target_ret_{h}'], sample_weight=0.5 ** (age / HALF_LIFE_DAYS))
     return m
 
 
@@ -95,9 +98,9 @@ if __name__ == "__main__":
 
     models, eval_models, holdout = {}, {}, {}
     for h in HORIZONS:
-        models[h] = fit(combined, h)
+        models[h] = fit(combined, h, max_date)
         resolved  = combined['date'] + pd.Timedelta(days=h) <= eval_cutoff
-        eval_models[h] = fit(combined[resolved], h)
+        eval_models[h] = fit(combined[resolved], h, eval_cutoff)
 
         # quick sanity check: eval copy vs naive on the held-out period
         test = combined[combined['date'] > eval_cutoff]

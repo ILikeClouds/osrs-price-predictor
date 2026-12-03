@@ -2,7 +2,7 @@
 common.py
 ─────────
 Shared building blocks for the pipeline: data fetching, feature engineering,
-regime detection and evaluation helpers.  Every other script imports from
+training-window weights and evaluation helpers.  Every other script imports from
 here so feature lists and constants can't drift out of sync.
 
 Modelling approach
@@ -42,14 +42,20 @@ FEATURES = [
     'dow',
 ]
 
-# ── Regime / window settings ───────────────────────────────────────────────────
-MIN_WINDOW_DAYS = 90     # never train an item model on less than this
-MAX_WINDOW_DAYS = 730    # default look-back when no regime break is found
+# ── Training window ────────────────────────────────────────────────────────────
+# Models train on up to TRAIN_DAYS of history.  Instead of cutting the window
+# at detected "regime breaks" (which fired too often and left most items with
+# ~90 days of data), older rows are down-weighted: a row HALF_LIFE_DAYS old
+# counts half as much as today's.
+TRAIN_DAYS     = 5 * 365
+HALF_LIFE_DAYS = 365
 
 # ── Evaluation settings ────────────────────────────────────────────────────────
-EVAL_DAYS       = 56     # walk-forward backtest origins (8 weeks)
-REFIT_EVERY     = 7      # refit the backtest model once a week
+EVAL_DAYS       = 365    # walk-forward backtest origins (12 months)
+REFIT_EVERY     = 28     # refit the backtest model every 4 weeks
 BASELINE_MARGIN = 0.98   # a model must beat naive MAPE by >= 2% to be used
+SHRINK_GRID     = np.round(np.arange(0.0, 1.0001, 0.05), 2)  # candidate shrink factors
+CONF_TOLERANCE  = 0.02   # confidence = share of backtest forecasts within ±2% of actual
 
 ITEM_MODEL_PARAMS = {
     'n_estimators':     200,
@@ -184,65 +190,48 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     return df.dropna(subset=[c for c in FEATURES]).reset_index(drop=True)
 
 
-# ── Regime detection ───────────────────────────────────────────────────────────
+# ── Training window ────────────────────────────────────────────────────────────
 
-def detect_regime_start(df: pd.DataFrame,
-                        pre: int = 60,
-                        post: int = 14,
-                        min_shift: float = 0.15,
-                        k: float = 3.0,
-                        search_days: int = MAX_WINDOW_DAYS) -> tuple:
+def training_set(df: pd.DataFrame, origin: pd.Timestamp, h: int) -> tuple:
     """
-    Find the most recent *sustained* level shift.
-
-    A day t is a break candidate when the median log-price over the next
-    `post` days differs from the median over the previous `pre` days by more
-    than max(min_shift, k · σ_daily · √post), AND the level since t still
-    differs from the pre-break level by at least half that amount — so a
-    one-day spike, or a two-week spike that reverts, is not a regime change.
-    Within a run of consecutive candidates the day with the largest shift is
-    taken as the break.
-
-    Returns (break_date or None, train_start) where train_start is clamped so
-    the training window is between MIN_WINDOW_DAYS and MAX_WINDOW_DAYS.
+    Rows usable to train an h-day model as of `origin`: within TRAIN_DAYS and
+    with a target that had already resolved by `origin` (no look-ahead).
+    Returns (rows, recency weights).
     """
-    s     = df.set_index('date')['price'].astype(float)
-    lp    = np.log(s)
-    end   = s.index.max()
+    lo = origin - pd.Timedelta(days=TRAIN_DAYS)
+    tr = df[(df['date'] >= lo) &
+            (df['date'] <= origin - pd.Timedelta(days=h))].dropna(subset=[f'target_ret_{h}'])
+    age = (origin - tr['date']).dt.days.values
+    return tr, 0.5 ** (age / HALF_LIFE_DAYS)
 
-    pre_med  = lp.rolling(pre, min_periods=pre // 2).median().shift(1)
-    post_med = lp[::-1].rolling(post, min_periods=post).median()[::-1]
-    sigma    = lp.diff().rolling(pre, min_periods=pre // 2).std().shift(1)
-    thresh   = np.maximum(np.log1p(min_shift), k * sigma * np.sqrt(post))
-    shift    = post_med - pre_med
 
-    cand = (shift.abs() > thresh) & (s.index >= end - pd.Timedelta(days=search_days))
+# ── Shrinkage ──────────────────────────────────────────────────────────────────
+# Models call direction better than chance but overstate how far prices move.
+# Multiplying the predicted return by k in [0, 1] pulls the forecast toward
+# "no change"; k is learned from backtest predictions.
 
-    break_date = None
-    if cand.any():
-        flagged = cand[cand].index
-        # group consecutive candidate days (gaps of <= 3 days join a run)
-        runs, cur = [], [flagged[0]]
-        for d in flagged[1:]:
-            if (d - cur[-1]).days <= 3:
-                cur.append(d)
-            else:
-                runs.append(cur)
-                cur = [d]
-        runs.append(cur)
+def ape(pred_ret: np.ndarray, actual_ret: np.ndarray) -> np.ndarray:
+    """Absolute % error of the implied prices (the anchor price cancels out)."""
+    return np.abs(pred_ret - actual_ret) / (1 + actual_ret)
 
-        for run in reversed(runs):                       # most recent first
-            t = shift.loc[run].abs().idxmax()
-            since = lp.loc[t:].median() - pre_med.loc[t]
-            if (np.sign(since) == np.sign(shift.loc[t])
-                    and abs(since) > 0.5 * thresh.loc[t]):
-                break_date = t
-                break
 
-    start = break_date if break_date is not None else end - pd.Timedelta(days=MAX_WINDOW_DAYS)
-    start = min(start, end - pd.Timedelta(days=MIN_WINDOW_DAYS))
-    start = max(start, s.index.min())
-    return break_date, start
+def best_shrink(pred_ret: np.ndarray, actual_ret: np.ndarray) -> float:
+    errs = [np.mean(ape(k * pred_ret, actual_ret)) for k in SHRINK_GRID]
+    return float(SHRINK_GRID[int(np.argmin(errs))])
+
+
+def crossfit_shrink(pred_ret: np.ndarray, actual_ret: np.ndarray) -> tuple:
+    """
+    Honest out-of-sample shrinkage for scoring: k for the first half of the
+    backtest is learned on the second half and vice versa.  Returns
+    (shrunk predictions for scoring, k fitted on everything for live use).
+    """
+    n   = len(pred_ret)
+    mid = n // 2
+    out = np.empty(n)
+    out[:mid] = best_shrink(pred_ret[mid:], actual_ret[mid:]) * pred_ret[:mid]
+    out[mid:] = best_shrink(pred_ret[:mid], actual_ret[:mid]) * pred_ret[mid:]
+    return out, best_shrink(pred_ret, actual_ret)
 
 
 # ── Evaluation helpers ─────────────────────────────────────────────────────────
@@ -262,6 +251,8 @@ def score(pred_ret: np.ndarray, actual_ret: np.ndarray, anchor: np.ndarray) -> d
         'mape_pct':        round(float(np.mean(ape)), 3),
         'mae_gp':          int(round(float(np.mean(np.abs(pred_p - actual_p))))),
         'directional_pct': None if direction is None else round(direction, 1),
+        # share of forecasts that landed within ±CONF_TOLERANCE of the actual price
+        'within_tol_pct':  round(float(np.mean(ape <= CONF_TOLERANCE * 100 + 1e-9) * 100), 1),
     }
 
 

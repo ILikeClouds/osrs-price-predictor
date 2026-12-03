@@ -2,11 +2,11 @@
 preprocess.py
 ─────────────
 Fetch the item's full daily price history, build scale-free features and
-h-day-ahead return targets, and pick the item-model training window.
+h-day-ahead return targets, and record the item-model training window.
 
 Outputs (ephemeral, used within the same CI job):
   data/features.csv      — every day with features + targets (all history)
-  config.json            — item id/name, regime break, training window
+  config.json            — item id/name, training window
   output/{item_id}.csv   — recent feature history for the global model
                            (uploaded as an artifact; not committed)
 """
@@ -18,10 +18,12 @@ import os
 import pandas as pd
 import requests
 
-from common import (FEATURES, HEADERS, MAX_WINDOW_DAYS, TARGETS,
-                    build_features, detect_regime_start, fetch_history)
+from common import (EVAL_DAYS, FEATURES, HEADERS, TARGETS, TRAIN_DAYS,
+                    build_features, fetch_history)
 
-GLOBAL_HISTORY_DAYS = 3 * 365   # how much history each item contributes to the global model
+# History each item contributes to the global model: enough that the global
+# model's eval copy (trained before the 12-month backtest) still sees TRAIN_DAYS.
+GLOBAL_HISTORY_DAYS = TRAIN_DAYS + EVAL_DAYS
 
 
 def lookup_item(item_name: str) -> dict:
@@ -83,23 +85,17 @@ if __name__ == "__main__":
           f"({raw['date'].min().date()} → {raw['date'].max().date()})")
 
     feats = build_features(raw)
-    break_date, train_start = detect_regime_start(feats)
     last_date   = feats['date'].max()
+    train_start = max(feats['date'].min(), last_date - pd.Timedelta(days=TRAIN_DAYS))
     window_days = (last_date - train_start).days
-
-    if break_date is not None:
-        print(f"Sustained regime break on {break_date.date()}.")
-    else:
-        print(f"No sustained regime break in the last {MAX_WINDOW_DAYS} days.")
     print(f"Item-model training window: {train_start.date()} → {last_date.date()} "
-          f"({window_days} days)")
+          f"({window_days} days, recency-weighted)")
 
     # Keep only item identity + window info (model params live in common.py)
     config = {
         **item_info,
         'data_source':  source,
         'last_date':    last_date.strftime('%Y-%m-%d'),
-        'regime_break': break_date.strftime('%Y-%m-%d') if break_date is not None else None,
         'regime_start': train_start.strftime('%Y-%m-%d'),
         'regime_days':  window_days,
     }
