@@ -272,7 +272,7 @@ def main(store: str, out: str):
     mapping = {m['id']: m for m in json.load(open(os.path.join(store, 'mapping.json')))}
     m, last_date = daily_table(raw)
     df = build_features(m)
-    print(f'Daily table: {m["mid"].shape[1]} items × {m["mid"].shape[0]} days, last complete day {last_date.date()}',
+    print(f'Daily table: {m["mid"].shape[1]} items x {m["mid"].shape[0]} days, last complete day {last_date.date()}',
           flush=True)
 
     bt = backtest(df, last_date)
@@ -293,9 +293,13 @@ def main(store: str, out: str):
     pred_dir = os.path.join(out, 'predictions')
     os.makedirs(pred_dir, exist_ok=True)
 
-    latest_buy  = m['buy'].ffill(limit=FFILL_DAYS).iloc[-1]
-    latest_sell = m['sell'].ffill(limit=FFILL_DAYS).iloc[-1]
-    latest_mid  = m['mid'].ffill(limit=FFILL_DAYS).iloc[-1]
+    # current / buy / sell all come from the same day: the latest day (within
+    # FFILL_DAYS) on which the item traded on both sides
+    recent = m['mid'].iloc[-(FFILL_DAYS + 1):]
+    last_row = recent.notna()[::-1].idxmax()                   # per item: newest date with a mid
+    has_mid = recent.notna().any()
+    pick = lambda mat: pd.Series({i: mat.at[last_row[i], i] if has_mid[i] else np.nan for i in mat.columns})
+    latest_mid, latest_buy, latest_sell = pick(m['mid']), pick(m['buy']), pick(m['sell'])
     vol_30      = m['vol'].rolling(30, min_periods=1).median().iloc[-1]
     index, n_fc = [], 0
     today_i = today.set_index('id')
@@ -370,7 +374,7 @@ def main(store: str, out: str):
 
     # ── summary ──────────────────────────────────────────────────────────────
     print(f'\nPublished {len(index)} items ({n_fc} with forecasts) in {time.time() - t_start:.0f}s')
-    print(f'Backtest {bt["date"].min().date()} → {bt["date"].max().date()}, {bt["id"].nunique()} items')
+    print(f'Backtest {bt["date"].min().date()} to {bt["date"].max().date()}, {bt["id"].nunique()} items')
     print('day  conf   err/flat  items using model  range held (out-of-sample)')
     for h in HORIZONS:
         s = stats[stats['h'] == h]
