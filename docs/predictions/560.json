@@ -1,118 +1,244 @@
 {
   "item_id": 560,
   "item_name": "Death rune",
-  "generated_at": "2026-12-02T22:21:21Z",
-  "stale_after": "2026-12-04T03:21:21Z",
+  "generated_at": "2026-12-04T01:42:46Z",
+  "stale_after": "2026-12-05T06:42:46Z",
   "data_source": "weirdgloop",
-  "price_date": "2026-12-02",
-  "regime_break": "2026-02-18",
-  "regime_start": "2026-02-18",
-  "regime_days": 287,
-  "model_tier": "Global",
-  "current_price": 207,
+  "price_date": "2026-12-04",
+  "regime_start": "2021-12-05",
+  "regime_days": 1825,
+  "model_tier": "Item-specific",
+  "current_price": 210,
   "realized_accuracy": {
-    "eval_window_days": 56,
-    "eval_start": "2026-10-01",
-    "eval_end": "2026-11-25",
-    "mae_gp": 8,
-    "mape_pct": 4.47,
-    "directional_pct": 64.7,
-    "baseline_mape_pct": 4.54,
+    "eval_window_days": 365,
+    "eval_start": "2025-11-28",
+    "eval_end": "2026-11-27",
+    "mae_gp": 5,
+    "mape_pct": 2.69,
+    "directional_pct": 65.9,
+    "baseline_mape_pct": 2.71,
     "beats_baseline": true,
+    "confidence_tolerance_pct": 2.0,
     "per_horizon": [
       {
         "horizon": 1,
         "source": "Naive",
-        "mape_pct": 1.511,
-        "baseline_mape_pct": 1.511,
-        "directional_pct": null
+        "mape_pct": 0.936,
+        "baseline_mape_pct": 0.936,
+        "directional_pct": null,
+        "confidence_pct": 86.8,
+        "margin": {
+          "method": "fixed",
+          "z_low": -0.010752688172043001,
+          "z_high": 0.016666666666666607,
+          "oos_coverage_pct": 80.8,
+          "oos_width_pct": 3.05,
+          "coverage_target_pct": 80,
+          "median_abs_error_pct": 0.55
+        },
+        "shrink": null
       },
       {
         "horizon": 2,
-        "source": "Naive",
-        "mape_pct": 2.725,
-        "baseline_mape_pct": 2.725,
-        "directional_pct": null
+        "source": "Item-specific",
+        "mape_pct": 1.61,
+        "baseline_mape_pct": 1.678,
+        "directional_pct": 68.7,
+        "confidence_pct": 73.2,
+        "margin": {
+          "method": "fixed",
+          "z_low": -0.01925322669025895,
+          "z_high": 0.028187447776806485,
+          "oos_coverage_pct": 75.1,
+          "oos_width_pct": 4.62,
+          "coverage_target_pct": 80,
+          "median_abs_error_pct": 1.03
+        },
+        "shrink": 0.7
       },
       {
         "horizon": 3,
-        "source": "Naive",
-        "mape_pct": 3.702,
-        "baseline_mape_pct": 3.702,
-        "directional_pct": null
+        "source": "Item-specific",
+        "mape_pct": 2.219,
+        "baseline_mape_pct": 2.305,
+        "directional_pct": 63.1,
+        "confidence_pct": 62.5,
+        "margin": {
+          "method": "fixed",
+          "z_low": -0.023508709472629293,
+          "z_high": 0.041366628638200606,
+          "oos_coverage_pct": 77.0,
+          "oos_width_pct": 6.66,
+          "coverage_target_pct": 80,
+          "median_abs_error_pct": 1.41
+        },
+        "shrink": 0.6
       },
       {
         "horizon": 4,
         "source": "Naive",
-        "mape_pct": 4.625,
-        "baseline_mape_pct": 4.625,
-        "directional_pct": null
+        "mape_pct": 2.854,
+        "baseline_mape_pct": 2.854,
+        "directional_pct": null,
+        "confidence_pct": 50.7,
+        "margin": {
+          "method": "fixed",
+          "z_low": -0.027503547383993035,
+          "z_high": 0.056681552731020234,
+          "oos_coverage_pct": 78.1,
+          "oos_width_pct": 8.69,
+          "coverage_target_pct": 80,
+          "median_abs_error_pct": 1.69
+        },
+        "shrink": null
       },
       {
         "horizon": 5,
         "source": "Naive",
-        "mape_pct": 5.498,
-        "baseline_mape_pct": 5.498,
-        "directional_pct": null
+        "mape_pct": 3.312,
+        "baseline_mape_pct": 3.312,
+        "directional_pct": null,
+        "confidence_pct": 46.8,
+        "margin": {
+          "method": "fixed",
+          "z_low": -0.0320532514080901,
+          "z_high": 0.06653061224489797,
+          "oos_coverage_pct": 77.3,
+          "oos_width_pct": 10.13,
+          "coverage_target_pct": 80,
+          "median_abs_error_pct": 2.13
+        },
+        "shrink": null
       },
       {
         "horizon": 6,
-        "source": "Global",
-        "mape_pct": 6.203,
-        "baseline_mape_pct": 6.386,
-        "directional_pct": 70.4
+        "source": "Naive",
+        "mape_pct": 3.748,
+        "baseline_mape_pct": 3.748,
+        "directional_pct": null,
+        "confidence_pct": 44.1,
+        "margin": {
+          "method": "fixed",
+          "z_low": -0.03857719105243864,
+          "z_high": 0.0755147779801093,
+          "oos_coverage_pct": 77.0,
+          "oos_width_pct": 11.78,
+          "coverage_target_pct": 80,
+          "median_abs_error_pct": 2.2
+        },
+        "shrink": null
       },
       {
         "horizon": 7,
-        "source": "Global",
-        "mape_pct": 7.06,
-        "baseline_mape_pct": 7.323,
-        "directional_pct": 58.9
+        "source": "Naive",
+        "mape_pct": 4.139,
+        "baseline_mape_pct": 4.139,
+        "directional_pct": null,
+        "confidence_pct": 41.9,
+        "margin": {
+          "method": "fixed",
+          "z_low": -0.042328042328042326,
+          "z_high": 0.08863630198301828,
+          "oos_coverage_pct": 75.9,
+          "oos_width_pct": 12.69,
+          "coverage_target_pct": 80,
+          "median_abs_error_pct": 2.43
+        },
+        "shrink": null
       }
     ]
   },
   "forecast": [
     {
-      "date": "2026-12-03",
-      "predicted_price": 207,
-      "change_from_now": 0,
-      "source": "Naive"
-    },
-    {
-      "date": "2026-12-04",
-      "predicted_price": 207,
-      "change_from_now": 0,
-      "source": "Naive"
-    },
-    {
       "date": "2026-12-05",
-      "predicted_price": 207,
+      "predicted_price": 210,
       "change_from_now": 0,
-      "source": "Naive"
+      "source": "Naive",
+      "confidence_pct": 86.8,
+      "confidence_label": "High",
+      "range_low": 208,
+      "range_high": 214,
+      "range_coverage_pct": 80,
+      "typical_error_gp": 1,
+      "typical_error_pct": 0.55
     },
     {
       "date": "2026-12-06",
-      "predicted_price": 207,
-      "change_from_now": 0,
-      "source": "Naive"
+      "predicted_price": 211,
+      "change_from_now": 1,
+      "source": "Item-specific",
+      "confidence_pct": 73.2,
+      "confidence_label": "High",
+      "range_low": 207,
+      "range_high": 217,
+      "range_coverage_pct": 80,
+      "typical_error_gp": 2,
+      "typical_error_pct": 1.03
     },
     {
       "date": "2026-12-07",
-      "predicted_price": 207,
-      "change_from_now": 0,
-      "source": "Naive"
+      "predicted_price": 211,
+      "change_from_now": 1,
+      "source": "Item-specific",
+      "confidence_pct": 62.5,
+      "confidence_label": "Medium",
+      "range_low": 206,
+      "range_high": 219,
+      "range_coverage_pct": 80,
+      "typical_error_gp": 3,
+      "typical_error_pct": 1.41
     },
     {
       "date": "2026-12-08",
-      "predicted_price": 203,
-      "change_from_now": -4,
-      "source": "Global"
+      "predicted_price": 210,
+      "change_from_now": 0,
+      "source": "Naive",
+      "confidence_pct": 50.7,
+      "confidence_label": "Medium",
+      "range_low": 204,
+      "range_high": 222,
+      "range_coverage_pct": 80,
+      "typical_error_gp": 4,
+      "typical_error_pct": 1.69
     },
     {
       "date": "2026-12-09",
-      "predicted_price": 203,
-      "change_from_now": -4,
-      "source": "Global"
+      "predicted_price": 210,
+      "change_from_now": 0,
+      "source": "Naive",
+      "confidence_pct": 46.8,
+      "confidence_label": "Medium",
+      "range_low": 203,
+      "range_high": 224,
+      "range_coverage_pct": 80,
+      "typical_error_gp": 4,
+      "typical_error_pct": 2.13
+    },
+    {
+      "date": "2026-12-10",
+      "predicted_price": 210,
+      "change_from_now": 0,
+      "source": "Naive",
+      "confidence_pct": 44.1,
+      "confidence_label": "Medium",
+      "range_low": 202,
+      "range_high": 226,
+      "range_coverage_pct": 80,
+      "typical_error_gp": 5,
+      "typical_error_pct": 2.2
+    },
+    {
+      "date": "2026-12-11",
+      "predicted_price": 210,
+      "change_from_now": 0,
+      "source": "Naive",
+      "confidence_pct": 41.9,
+      "confidence_label": "Medium",
+      "range_low": 201,
+      "range_high": 229,
+      "range_coverage_pct": 80,
+      "typical_error_gp": 5,
+      "typical_error_pct": 2.43
     }
   ]
 }
