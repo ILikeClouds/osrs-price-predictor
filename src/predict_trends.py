@@ -10,7 +10,9 @@ For each horizon h the source picked by train_model.py's backtest is used:
 
 Model moves are multiplied by the backtest's shrink factor, and every day
 carries a confidence score: how often, over the last 12 months of backtesting,
-that day's forecast landed within ±2% of the real price.
+that day's forecast landed within ±2% of the real price.  Each day also has
+an error margin: the low–high range that held the real price 80% of the
+time in backtesting, plus the typical (median) miss.
 
 Writes output/{item_id}.json (moved to docs/predictions/ by the workflow)
 and output/price_trend_forecast.png.
@@ -31,7 +33,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 
 from common import (CONF_TOLERANCE, FEATURES, HORIZONS, ITEM_MODEL_PARAMS,
-                    load_json, training_set)
+                    load_json, margin_prices, training_set)
 
 TIER_LABELS = {'item': 'Item-specific', 'global': 'Global', 'naive': 'Naive'}
 
@@ -63,6 +65,7 @@ def summarise_accuracy(backtest: dict, sources: dict) -> dict:
             'baseline_mape_pct': r['naive']['mape_pct'],
             'directional_pct': s['directional_pct'],
             'confidence_pct':  r['confidence_pct'],
+            'margin':          r.get('margin'),
             'shrink':          r.get('shrink', {}).get(src),
         })
     mape = float(np.mean([u[0] for u in used]))
@@ -130,6 +133,11 @@ if __name__ == "__main__":
     for h in HORIZONS:
         p    = int(round(anchor * (1 + pred_ret[h])))
         conf = backtest['horizons'][str(h)]['confidence_pct']
+        mg   = backtest['horizons'][str(h)]['margin']
+        lo, hi = margin_prices(anchor, pred_ret[h], mg,
+                               float(latest['vol_30d'].iloc[0]), h)
+        lo, hi = min(lo, p), max(hi, p)
+        typical = int(round(anchor * mg['median_abs_error_pct'] / 100))
         forecast.append({
             'date':             (last_date + pd.Timedelta(days=h)).strftime('%Y-%m-%d'),
             'predicted_price':  p,
@@ -137,6 +145,11 @@ if __name__ == "__main__":
             'source':           TIER_LABELS[sources[h]],
             'confidence_pct':   conf,
             'confidence_label': confidence_label(conf),
+            'range_low':        lo,
+            'range_high':       hi,
+            'range_coverage_pct': mg['coverage_target_pct'],
+            'typical_error_gp': typical,
+            'typical_error_pct': mg['median_abs_error_pct'],
         })
 
     model_sources = [s for s in sources.values() if s != 'naive']
@@ -149,7 +162,8 @@ if __name__ == "__main__":
     for f_ in forecast:
         print(f"  {f_['date']}: {f_['predicted_price']:>14,} GP  "
               f"({f_['change_from_now']:+,})  [{f_['source']}]  "
-              f"conf {f_['confidence_pct']:.0f}% ({f_['confidence_label']})")
+              f"conf {f_['confidence_pct']:.0f}% ({f_['confidence_label']})  "
+              f"range {f_['range_low']:,}–{f_['range_high']:,}  ±{f_['typical_error_gp']:,} typical")
     print(f"Backtest MAPE {accuracy['mape_pct']}% vs naive {accuracy['baseline_mape_pct']}%")
 
     # ── Prediction JSON (schema is backwards-compatible with the plugin) ────
@@ -182,6 +196,11 @@ if __name__ == "__main__":
     ax.plot(recent['date'], recent['price'], label='Actual price', color='black', linewidth=2)
     ax.plot(pred_dates, pred_prices, label=f'7-day forecast ({tier_label})',
             color='blue', linestyle='--', linewidth=2, marker='o')
+    ax.fill_between(pred_dates,
+                    [current_price] + [f_['range_low'] for f_ in forecast],
+                    [current_price] + [f_['range_high'] for f_ in forecast],
+                    color='blue', alpha=0.12,
+                    label=f"Error margin ({forecast[0]['range_coverage_pct']}% of past outcomes)")
     ax.axvspan(last_date, pred_dates[-1], alpha=0.05, color='blue')
     ax.annotate(
         f"Backtest ({accuracy['eval_window_days']}d): MAPE {accuracy['mape_pct']:.2f}% "

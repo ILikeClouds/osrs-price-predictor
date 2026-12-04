@@ -56,6 +56,7 @@ REFIT_EVERY     = 28     # refit the backtest model every 4 weeks
 BASELINE_MARGIN = 0.98   # a model must beat naive MAPE by >= 2% to be used
 SHRINK_GRID     = np.round(np.arange(0.0, 1.0001, 0.05), 2)  # candidate shrink factors
 CONF_TOLERANCE  = 0.02   # confidence = share of backtest forecasts within ±2% of actual
+MARGIN_COVERAGE = 0.80   # error margin = range that held the real price 80% of the time
 
 ITEM_MODEL_PARAMS = {
     'n_estimators':     200,
@@ -232,6 +233,69 @@ def crossfit_shrink(pred_ret: np.ndarray, actual_ret: np.ndarray) -> tuple:
     out[:mid] = best_shrink(pred_ret[mid:], actual_ret[mid:]) * pred_ret[:mid]
     out[mid:] = best_shrink(pred_ret[:mid], actual_ret[:mid]) * pred_ret[mid:]
     return out, best_shrink(pred_ret, actual_ret)
+
+
+# ── Error margins (expected vs actual) ─────────────────────────────────────────
+# From the backtest we know how far the real price landed from each forecast.
+# The margin for a forecast day is the range that held the real price
+# MARGIN_COVERAGE of the time.  Two ways to size it are compared out-of-sample:
+#   fixed — the same % band every day
+#   vol   — band scaled by the item's recent volatility (wider in choppy weeks)
+
+def margin_scale(vol_30d: np.ndarray, h: int) -> np.ndarray:
+    return np.maximum(np.nan_to_num(vol_30d, nan=0.0), 1e-3) * np.sqrt(h)
+
+
+def _interval_score(lo, hi, y, alpha):
+    """Winkler score: band width plus a penalty for every miss (lower is better)."""
+    return np.mean((hi - lo) + (2 / alpha) * np.maximum(lo - y, 0)
+                   + (2 / alpha) * np.maximum(y - hi, 0))
+
+
+def error_margin(pred_ret: np.ndarray, actual_ret: np.ndarray,
+                 vol_30d: np.ndarray, h: int) -> dict:
+    """
+    Fit the error band for one horizon.  Returns the chosen method, its
+    residual quantiles (fitted on the whole backtest, for live use) and its
+    out-of-sample coverage / width (each half's band fitted on the other half).
+    """
+    alpha = 1 - MARGIN_COVERAGE
+    q_lo, q_hi = alpha / 2, 1 - alpha / 2
+    resid = actual_ret - pred_ret
+    n, mid = len(resid), len(resid) // 2
+    halves = [(slice(mid, n), slice(0, mid)), (slice(0, mid), slice(mid, n))]
+
+    best = None
+    for method in ('fixed', 'vol'):
+        s = np.ones(n) if method == 'fixed' else margin_scale(vol_30d, h)
+        z = resid / s
+        lo, hi = np.empty(n), np.empty(n)
+        for fit_on, apply_to in halves:
+            lo[apply_to] = np.quantile(z[fit_on], q_lo) * s[apply_to]
+            hi[apply_to] = np.quantile(z[fit_on], q_hi) * s[apply_to]
+        cand = {
+            'method':           method,
+            'z_low':            float(np.quantile(z, q_lo)),
+            'z_high':           float(np.quantile(z, q_hi)),
+            'oos_coverage_pct': round(float(np.mean((resid >= lo) & (resid <= hi)) * 100), 1),
+            'oos_width_pct':    round(float(np.mean(hi - lo) * 100), 2),
+            '_score':           _interval_score(lo, hi, resid, alpha),
+        }
+        if best is None or cand['_score'] < best['_score']:
+            best = cand
+    best.pop('_score')
+    best['coverage_target_pct'] = round(MARGIN_COVERAGE * 100)
+    # typical miss, for a plain "usually within ±X%" line
+    best['median_abs_error_pct'] = round(float(np.median(np.abs(resid) / (1 + actual_ret)) * 100), 2)
+    return best
+
+
+def margin_prices(anchor: float, pred_ret: float, margin: dict,
+                  vol_30d: float, h: int) -> tuple:
+    s = 1.0 if margin['method'] == 'fixed' else float(margin_scale(np.array([vol_30d]), h)[0])
+    lo = anchor * (1 + pred_ret + margin['z_low'] * s)
+    hi = anchor * (1 + pred_ret + margin['z_high'] * s)
+    return int(round(max(lo, 1))), int(round(hi))
 
 
 # ── Evaluation helpers ─────────────────────────────────────────────────────────

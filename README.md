@@ -26,6 +26,12 @@
   day's backtest forecasts landed within ±2% of the real price — and a
   `confidence_label` (High ≥ 70, Medium ≥ 40, Low below). It falls off
   with the horizon, so later days read as a rough guide rather than a promise.
+- **Error margins (expected vs actual):** every forecast day also has
+  `range_low`/`range_high` — the range that held the real price 80% of the
+  time around the expected price in the backtest — plus `typical_error_gp`
+  (the median miss). Each horizon picks between a fixed-% band and one
+  scaled by recent volatility, whichever scored better out-of-sample; the
+  chosen method and its measured coverage are in `realized_accuracy.per_horizon[].margin`.
 
 Each `docs/predictions/{item_id}.json` carries the backtest scores under
 `realized_accuracy` (including `baseline_mape_pct` and `per_horizon`), and

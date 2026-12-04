@@ -20,7 +20,8 @@ backtest, the live forecast uses k learned on all of it.
 A model is used for horizon h only if its MAPE is at least 2% lower than the
 naive baseline's (BASELINE_MARGIN); otherwise the forecast falls back to naive.
 The chosen source's backtest hit rate (within ±CONF_TOLERANCE) becomes that
-day's confidence score.
+day's confidence score, and the spread of its misses (actual vs expected
+price) becomes that day's error margin (common.error_margin).
 
 Outputs:
   data/backtest.json         — per-horizon scores, chosen source, shrink factor
@@ -39,7 +40,7 @@ from sklearn.ensemble import RandomForestRegressor
 
 from common import (BASELINE_MARGIN, EVAL_DAYS, FEATURES, HORIZONS,
                     ITEM_MODEL_PARAMS, REFIT_EVERY, TARGETS, crossfit_shrink,
-                    load_json, score, training_set)
+                    error_margin, load_json, score, training_set)
 
 METRICS_HEADER = ['date', 'item', 'item_id', 'horizon', 'source',
                   'naive_mape', 'item_mape', 'global_mape',
@@ -110,6 +111,7 @@ if __name__ == "__main__":
         actual = origins[f'target_ret_{h}'].values
         res    = {'naive': score(np.zeros_like(actual), actual, anchor)}
         shrink = {}
+        scored_preds = {'naive': np.zeros_like(actual)}
 
         for name, preds in (('item', item_preds.get(h)), ('global', global_preds.get(h))):
             if preds is None or np.isnan(preds).any():
@@ -117,6 +119,7 @@ if __name__ == "__main__":
             scored, k    = crossfit_shrink(preds, actual)
             res[name]    = score(scored, actual, anchor)
             shrink[name] = k
+            scored_preds[name] = scored
 
         naive_mape = res['naive']['mape_pct']
         models = {k: v['mape_pct'] for k, v in res.items() if k != 'naive'}
@@ -125,11 +128,15 @@ if __name__ == "__main__":
         res['chosen']         = chosen
         res['shrink']         = shrink
         res['confidence_pct'] = res[chosen]['within_tol_pct']
+        res['margin']         = error_margin(scored_preds[chosen], actual,
+                                             origins['vol_30d'].values, h)
         results[h] = res
 
         fmt = lambda k: f"{res[k]['mape_pct']:6.2f}%" if k in res else "    n/a"
+        mg  = res['margin']
         print(f"{h:>2}  {fmt('naive')}  {fmt('item')}  {fmt('global')}  → {chosen:6}  "
-              f"({shrink.get(chosen, '-')}, {res['confidence_pct']}%)")
+              f"({shrink.get(chosen, '-')}, {res['confidence_pct']}%)  "
+              f"margin {mg['method']}: {mg['oos_coverage_pct']}% held, width {mg['oos_width_pct']}%")
 
     backtest = {
         'eval_start': origins['date'].min().strftime('%Y-%m-%d'),
