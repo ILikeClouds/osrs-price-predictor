@@ -66,6 +66,9 @@ jobs:
       - name: Forecast all items
         run: python src/trade_model.py --store store --out site
 
+      - name: Save forecast log (scored against actual prices on later nights)
+        run: gh release upload trade-store store/forecast_log.csv.gz --clobber
+
       - name: Show summary
         run: cat site/summary.json
 
