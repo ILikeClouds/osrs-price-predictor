@@ -1,42 +1,40 @@
-name: Daily Price Pipeline
+name: Daily Trade Price Forecast
+
+# One job forecasts every tradeable item with enough trading.
+#   1. Restore the rolling trade-data store (kept as a release asset, not in git,
+#      so the repo doesn't grow every night).
+#   2. Add the newest 6-hour windows from the OSRS Wiki bulk API
+#      (the very first run backfills a year: ~1,460 requests, ~30 min).
+#   3. Train the shared models, backtest the recent period, write one JSON per
+#      item + index.json into site/.
+#   4. Publish site/ to GitHub Pages (Settings → Pages → Source: "GitHub Actions").
 
 on:
   schedule:
-    - cron: '0 1 * * *'
+    - cron: '20 0 * * *'     # 00:20 UTC, right after the 18:00–24:00 window closes
   workflow_dispatch:
+
+permissions:
+  contents: write            # update the trade-store release asset
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-forecast
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-
-  generate-matrix:
+  forecast:
     runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build item name matrix
-        id: set-matrix
-        run: |
-          MATRIX=$(python3 -c "
-          import json
-          with open('tracked_items.json') as f:
-              items = json.load(f)
-          print(json.dumps(items))
-          ")
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
-          echo "Matrix: $MATRIX"
-
-  run-pipeline:
-    needs: generate-matrix
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        item: ${{ fromJson(needs.generate-matrix.outputs.matrix) }}
-      max-parallel: 8
-      fail-fast: false
+    timeout-minutes: 300
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
 
     steps:
       - uses: actions/checkout@v4
@@ -49,113 +47,33 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Preprocess ${{ matrix.item }}
-        run: python src/preprocess.py --item-name "${{ matrix.item }}"
-
-      # Walk-forward backtest: item model vs global model vs naive, per
-      # horizon. Writes data/backtest.json (used by predict_trends.py) and
-      # output/metrics_{item_id}.csv (merged into metrics_log.csv later).
-      - name: Backtest ${{ matrix.item }}
-        run: python src/train_model.py
-
-      - name: Forecast ${{ matrix.item }}
-        run: python src/predict_trends.py
-
-      # Prediction JSON — one fresh file per job, no stale repo files mixed in
-      - name: Upload prediction artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: prediction-${{ strategy.job-index }}
-          path: output/*.json
-          retention-days: 2
-
-      # output/{item_id}.csv (preprocess.py) — feature history for the global model
-      # output/metrics_{item_id}.csv (train_model.py) — backtest metrics
-      - name: Upload history artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: history-${{ strategy.job-index }}
-          path: output/*.csv
-          retention-days: 2
-
-  commit-results:
-    needs: run-pipeline
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Download all prediction artifacts
-        uses: actions/download-artifact@v4
-        with:
-          pattern: prediction-*
-          path: docs/predictions/
-          merge-multiple: true
-
-      # Per-item feature histories ({item_id}.csv) and per-item metrics
-      # (metrics_{item_id}.csv) land in work/history/. They are inputs for
-      # this job only and are NOT committed — preprocess.py rebuilds the
-      # full history from Weird Gloop every day.
-      - name: Download all history artifacts
-        uses: actions/download-artifact@v4
-        with:
-          pattern: history-*
-          path: work/history/
-          merge-multiple: true
-
-      # Append today's per-horizon backtest rows to the cumulative log.
-      - name: Merge daily metrics into metrics_log.csv
+      - name: Restore trade store
         run: |
-          python3 - <<'EOF'
-          import os, glob, csv
+          mkdir -p store
+          gh release download trade-store --dir store --clobber \
+            || echo "No trade store yet - this run backfills a year of data."
 
-          log_path = "data/history/metrics_log.csv"
-          HEADER = ['date', 'item', 'item_id', 'horizon', 'source',
-                    'naive_mape', 'item_mape', 'global_mape',
-                    'naive_dir', 'item_dir', 'global_dir',
-                    'eval_days', 'regime_days', 'regime_start']
+      - name: Update trade store
+        run: python src/trade_store.py --store store --days 365
 
-          new_rows = []
-          for fpath in sorted(glob.glob("work/history/metrics_*.csv")):
-              with open(fpath, newline='') as f:
-                  for row in csv.DictReader(f):
-                      new_rows.append([row.get(h, '') for h in HEADER])
-
-          if not new_rows:
-              print("No new metric rows found — nothing to merge.")
-          else:
-              os.makedirs(os.path.dirname(log_path), exist_ok=True)
-              write_header = not os.path.exists(log_path)
-              with open(log_path, 'a', newline='') as f:
-                  w = csv.writer(f)
-                  if write_header:
-                      w.writerow(HEADER)
-                  w.writerows(new_rows)
-              print(f"Merged {len(new_rows)} row(s) → {log_path}")
-          EOF
-
-      - name: Build global model
-        run: python src/build_global_model.py --history-dir work/history
-
-      - name: Generate index.json
-        run: python src/commit_output.py
-
-      - name: Commit and push
+      - name: Save trade store
         run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/ data/history/metrics_log.csv models/
-          git diff --staged --quiet && echo "No changes to commit" || (
-            git commit -m "chore: daily predictions $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push
-          )
+          gh release view trade-store >/dev/null 2>&1 || gh release create trade-store \
+            --title "Trade data store" --latest=false \
+            --notes "Rolling store of OSRS Wiki 6-hour trade data, updated nightly by the forecast workflow."
+          gh release upload trade-store store/wiki_6h.csv.gz store/mapping.json --clobber
+
+      - name: Forecast all items
+        run: python src/trade_model.py --store store --out site
+
+      - name: Show summary
+        run: cat site/summary.json
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

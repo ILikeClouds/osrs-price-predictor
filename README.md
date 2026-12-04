@@ -1,49 +1,62 @@
-# osrs-price-predictor
-7-day Grand Exchange price forecasts, published daily to GitHub Pages for the
+# OSRS Price Predictor
+
+Nightly 1–7 day forecasts of **real Grand Exchange trade prices** for every
+tradeable Old School RuneScape item that trades often enough to forecast,
+published as static JSON on GitHub Pages for the
 [RuneLite plugin](https://github.com/ILikeClouds/osrs-price-predictor-plugin).
 
+"Trade price" is the mid-point of the average instant-buy and instant-sell
+prices from the [OSRS Wiki real-time prices API](https://prices.runescape.wiki/),
+the same numbers GE tracker sites show. (The official guide price now updates
+every 3 hours and follows these trades.)
+
 ## How it works
-- **Data:** full daily price + volume history from the
-  [Weird Gloop exchange API](https://api.weirdgloop.org/exchange/history/osrs/all?id=536)
-  (back to 2015 for most items). Falls back to one year from the OSRS Wiki
-  real-time API if Weird Gloop is unavailable.
-- **Targets:** one model per horizon (1–7 days), each predicting the return
-  from the *latest* known price.
-- **Training window:** up to 5 years of history, with older days
-  down-weighted (a day from a year ago counts half as much as today). This
-  replaced regime-break detection, which fired so often that most items
-  trained on ~90 days.
-- **Model choice per horizon:** a walk-forward backtest over the last 12
-  months (refit every 4 weeks, using only data known at each test day)
-  compares the item model, the cross-item global model and the naive "price
-  stays flat" baseline. A model is only used if it beats the baseline's MAPE
-  by at least 2%; otherwise that horizon falls back to naive.
-- **Shrinkage:** models call direction better than chance but overstate how
-  far prices move, so each horizon's predicted move is multiplied by a factor
-  between 0 and 1 learned from the backtest. Backtest scores use a factor
-  learned on the *other* half of the year, so they stay out-of-sample.
-- **Confidence:** every forecast day has `confidence_pct` — how often that
-  day's backtest forecasts landed within ±2% of the real price — and a
-  `confidence_label` (High ≥ 70, Medium ≥ 40, Low below). It falls off
-  with the horizon, so later days read as a rough guide rather than a promise.
-- **Error margins (expected vs actual):** every forecast day also has
-  `range_low`/`range_high` — the range that held the real price 80% of the
-  time around the expected price in the backtest — plus `typical_error_gp`
-  (the median miss). Each horizon picks between a fixed-% band and one
-  scaled by recent volatility, whichever scored better out-of-sample; the
-  chosen method and its measured coverage are in `realized_accuracy.per_horizon[].margin`.
 
-Each `docs/predictions/{item_id}.json` carries the backtest scores under
-`realized_accuracy` (including `baseline_mape_pct` and `per_horizon`), and
-every forecast day says which `source` produced it. Daily per-horizon scores
-accumulate in `data/history/metrics_log.csv`.
+| Step | Script | What it does |
+|---|---|---|
+| 1 | `src/trade_store.py` | Keeps a year of 6-hour trade windows for **all items**, fetched from the Wiki's bulk `/6h?timestamp=` endpoint (one request covers every item). The first run backfills ~1,460 windows; each night adds the newest few. Stored as a release asset (`trade-store`), not in git. |
+| 2 | `src/trade_model.py` | Builds daily buy/sell prices and volumes, scale-free features (recent moves, moving averages, volatility, buy/sell spread and pressure, late-day trades), and trains **one shared model per forecast day** on every eligible item. |
+| 3 | `src/trade_model.py` | Walk-forward backtest over the **most recent 63 days only**, then per item and day: whether the model beats "price stays flat" by ≥2%, a confidence score, an error range, and the typical miss. |
+| 4 | workflow | Publishes `index.json` and `predictions/{item_id}.json` to GitHub Pages. |
 
-## Scripts (`src/`)
-| Script | Role |
-|---|---|
-| `common.py` | data fetching, features, training weights, shrinkage, scoring |
-| `preprocess.py` | fetch history, build features, record training window |
-| `train_model.py` | 12-month walk-forward backtest, pick source, shrink factor and confidence per horizon |
-| `predict_trends.py` | final forecast JSON + chart |
-| `build_global_model.py` | cross-item model (runs once after all items) |
-| `commit_output.py` | writes `docs/index.json` |
+### Modelling choices
+
+- **Shared model:** one `HistGradientBoostingRegressor` per horizon over all
+  items scales to thousands of items in minutes; per-item models don't.
+  Settings favour smooth fits (large leaves, regularisation).
+- **Recent data first:** training weight halves every 90 days; confidence,
+  ranges and model-vs-flat decisions use only the last 63 days.
+- **Shrinkage:** predicted moves are scaled toward "no change" by a per-day
+  factor learned in the backtest (each half of the window sized from the other).
+- **Confidence:** share of backtest forecasts within ±2% of the actual trade
+  price, blended with similar-volatility items so thin samples stay sensible.
+  High ≥ 70, Medium ≥ 40, Low below.
+- **Likely range:** where the real trade price landed 80% of the time, scaled
+  by the item's recent volatility and √days.
+- **Not enough data:** items that traded on both sides on fewer than 60% of
+  the last 30 days, or under ~10 units/day, get `insufficient_data: true` and
+  no forecast.
+
+Tested and dropped (no measurable gain): game-update calendar features,
+market-wide features, day-old Wiki data, per-item tuning.
+
+## Output
+
+`predictions/{item_id}.json` keeps the fields the plugin already reads
+(`current_price`, `forecast[]` with `predicted_price`, `confidence_pct`,
+`range_low`/`range_high`, `typical_error_gp`, …) and adds `price_type`,
+`buy_price`, `sell_price`, `daily_volume` and `insufficient_data`.
+`summary.json` has the night's backtest scores by horizon.
+
+## Running locally
+
+```bash
+pip install -r requirements.txt
+python src/trade_store.py --store store     # first run takes ~30 min
+python src/trade_model.py --store store --out site
+```
+
+## Setup note
+
+The workflow deploys with GitHub Actions Pages: **Settings → Pages → Source:
+"GitHub Actions"**. The old `docs/` folder is no longer updated.
