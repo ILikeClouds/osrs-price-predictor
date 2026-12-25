@@ -1,56 +1,56 @@
 {
   "item_id": 560,
   "item_name": "Death rune",
-  "generated_at": "2026-12-24T07:00:55Z",
-  "stale_after": "2026-12-25T12:00:55Z",
+  "generated_at": "2026-12-25T07:22:20Z",
+  "stale_after": "2026-12-26T12:22:20Z",
   "data_source": "weirdgloop",
-  "price_date": "2026-12-24",
-  "regime_start": "2021-12-25",
+  "price_date": "2026-12-25",
+  "regime_start": "2021-12-26",
   "regime_days": 1825,
   "model_tier": "Naive",
   "current_price": 215,
   "realized_accuracy": {
     "eval_window_days": 365,
-    "eval_start": "2025-12-18",
-    "eval_end": "2026-12-17",
+    "eval_start": "2025-12-19",
+    "eval_end": "2026-12-18",
     "mae_gp": 4,
-    "mape_pct": 2.6,
+    "mape_pct": 2.58,
     "directional_pct": null,
-    "baseline_mape_pct": 2.6,
+    "baseline_mape_pct": 2.58,
     "beats_baseline": false,
     "confidence_tolerance_pct": 2.0,
     "per_horizon": [
       {
         "horizon": 1,
         "source": "Naive",
-        "mape_pct": 0.963,
-        "baseline_mape_pct": 0.963,
+        "mape_pct": 0.933,
+        "baseline_mape_pct": 0.933,
         "directional_pct": null,
-        "confidence_pct": 85.8,
+        "confidence_pct": 87.4,
         "margin": {
           "method": "fixed",
-          "z_low": -0.010559732664995837,
-          "z_high": 0.020494601184256354,
+          "z_low": -0.010352564102564066,
+          "z_high": 0.016893939393939402,
           "oos_coverage_pct": 80.3,
-          "oos_width_pct": 2.98,
+          "oos_width_pct": 2.9,
           "coverage_target_pct": 80,
-          "median_abs_error_pct": 0.55
+          "median_abs_error_pct": 0.54
         },
         "shrink": null
       },
       {
         "horizon": 2,
         "source": "Naive",
-        "mape_pct": 1.658,
-        "baseline_mape_pct": 1.658,
+        "mape_pct": 1.645,
+        "baseline_mape_pct": 1.645,
         "directional_pct": null,
-        "confidence_pct": 73.4,
+        "confidence_pct": 74.8,
         "margin": {
           "method": "fixed",
           "z_low": -0.016304347826086918,
-          "z_high": 0.03277077547532576,
-          "oos_coverage_pct": 78.1,
-          "oos_width_pct": 4.96,
+          "z_high": 0.03087843833185443,
+          "oos_coverage_pct": 76.2,
+          "oos_width_pct": 4.49,
           "coverage_target_pct": 80,
           "median_abs_error_pct": 1.06
         },
@@ -59,90 +59,90 @@
       {
         "horizon": 3,
         "source": "Naive",
-        "mape_pct": 2.253,
-        "baseline_mape_pct": 2.253,
+        "mape_pct": 2.231,
+        "baseline_mape_pct": 2.231,
         "directional_pct": null,
-        "confidence_pct": 61.1,
+        "confidence_pct": 61.6,
         "margin": {
           "method": "fixed",
-          "z_low": -0.021505376344086002,
+          "z_low": -0.021575123510607374,
           "z_high": 0.04514982224479429,
-          "oos_coverage_pct": 77.3,
-          "oos_width_pct": 6.5,
+          "oos_coverage_pct": 76.2,
+          "oos_width_pct": 6.37,
           "coverage_target_pct": 80,
-          "median_abs_error_pct": 1.52
+          "median_abs_error_pct": 1.38
         },
         "shrink": null
       },
       {
         "horizon": 4,
         "source": "Naive",
-        "mape_pct": 2.741,
-        "baseline_mape_pct": 2.741,
+        "mape_pct": 2.733,
+        "baseline_mape_pct": 2.733,
         "directional_pct": null,
         "confidence_pct": 54.2,
         "margin": {
           "method": "fixed",
-          "z_low": -0.025726010101010107,
-          "z_high": 0.056251796493245104,
-          "oos_coverage_pct": 80.0,
+          "z_low": -0.026206140350877163,
+          "z_high": 0.056681552731020234,
+          "oos_coverage_pct": 79.2,
           "oos_width_pct": 8.02,
           "coverage_target_pct": 80,
-          "median_abs_error_pct": 1.62
+          "median_abs_error_pct": 1.63
         },
         "shrink": null
       },
       {
         "horizon": 5,
         "source": "Naive",
-        "mape_pct": 3.155,
-        "baseline_mape_pct": 3.155,
+        "mape_pct": 3.15,
+        "baseline_mape_pct": 3.15,
         "directional_pct": null,
-        "confidence_pct": 50.1,
+        "confidence_pct": 49.9,
         "margin": {
           "method": "fixed",
           "z_low": -0.02744272321652377,
-          "z_high": 0.06487300904003453,
-          "oos_coverage_pct": 80.5,
-          "oos_width_pct": 9.8,
+          "z_high": 0.06704802615036463,
+          "oos_coverage_pct": 79.5,
+          "oos_width_pct": 9.52,
           "coverage_target_pct": 80,
-          "median_abs_error_pct": 1.89
+          "median_abs_error_pct": 2.04
         },
         "shrink": null
       },
       {
         "horizon": 6,
         "source": "Naive",
-        "mape_pct": 3.543,
-        "baseline_mape_pct": 3.543,
+        "mape_pct": 3.519,
+        "baseline_mape_pct": 3.519,
         "directional_pct": null,
         "confidence_pct": 47.7,
         "margin": {
           "method": "fixed",
-          "z_low": -0.03077406186214476,
-          "z_high": 0.0755147779801093,
+          "z_low": -0.030713151248470346,
+          "z_high": 0.07645560134881975,
           "oos_coverage_pct": 81.4,
-          "oos_width_pct": 11.19,
+          "oos_width_pct": 10.67,
           "coverage_target_pct": 80,
-          "median_abs_error_pct": 2.11
+          "median_abs_error_pct": 2.08
         },
         "shrink": null
       },
       {
         "horizon": 7,
         "source": "Naive",
-        "mape_pct": 3.873,
-        "baseline_mape_pct": 3.873,
+        "mape_pct": 3.818,
+        "baseline_mape_pct": 3.818,
         "directional_pct": null,
-        "confidence_pct": 46.0,
+        "confidence_pct": 45.8,
         "margin": {
           "method": "fixed",
-          "z_low": -0.032258064516129004,
-          "z_high": 0.08464421703950506,
-          "oos_coverage_pct": 80.0,
-          "oos_width_pct": 11.82,
+          "z_low": -0.03215483870967742,
+          "z_high": 0.08707433986312384,
+          "oos_coverage_pct": 79.5,
+          "oos_width_pct": 11.45,
           "coverage_target_pct": 80,
-          "median_abs_error_pct": 2.15
+          "median_abs_error_pct": 2.17
         },
         "shrink": null
       }
@@ -150,24 +150,24 @@
   },
   "forecast": [
     {
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "predicted_price": 215,
       "change_from_now": 0,
       "source": "Naive",
-      "confidence_pct": 85.8,
+      "confidence_pct": 87.4,
       "confidence_label": "High",
       "range_low": 213,
       "range_high": 219,
       "range_coverage_pct": 80,
       "typical_error_gp": 1,
-      "typical_error_pct": 0.55
+      "typical_error_pct": 0.54
     },
     {
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "predicted_price": 215,
       "change_from_now": 0,
       "source": "Naive",
-      "confidence_pct": 73.4,
+      "confidence_pct": 74.8,
       "confidence_label": "High",
       "range_low": 211,
       "range_high": 222,
@@ -176,20 +176,20 @@
       "typical_error_pct": 1.06
     },
     {
-      "date": "2026-12-27",
+      "date": "2026-12-28",
       "predicted_price": 215,
       "change_from_now": 0,
       "source": "Naive",
-      "confidence_pct": 61.1,
+      "confidence_pct": 61.6,
       "confidence_label": "Medium",
       "range_low": 210,
       "range_high": 225,
       "range_coverage_pct": 80,
       "typical_error_gp": 3,
-      "typical_error_pct": 1.52
+      "typical_error_pct": 1.38
     },
     {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "predicted_price": 215,
       "change_from_now": 0,
       "source": "Naive",
@@ -198,24 +198,24 @@
       "range_low": 209,
       "range_high": 227,
       "range_coverage_pct": 80,
-      "typical_error_gp": 3,
-      "typical_error_pct": 1.62
+      "typical_error_gp": 4,
+      "typical_error_pct": 1.63
     },
     {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "predicted_price": 215,
       "change_from_now": 0,
       "source": "Naive",
-      "confidence_pct": 50.1,
+      "confidence_pct": 49.9,
       "confidence_label": "Medium",
       "range_low": 209,
       "range_high": 229,
       "range_coverage_pct": 80,
       "typical_error_gp": 4,
-      "typical_error_pct": 1.89
+      "typical_error_pct": 2.04
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "predicted_price": 215,
       "change_from_now": 0,
       "source": "Naive",
@@ -224,21 +224,21 @@
       "range_low": 208,
       "range_high": 231,
       "range_coverage_pct": 80,
-      "typical_error_gp": 5,
-      "typical_error_pct": 2.11
+      "typical_error_gp": 4,
+      "typical_error_pct": 2.08
     },
     {
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "predicted_price": 215,
       "change_from_now": 0,
       "source": "Naive",
-      "confidence_pct": 46.0,
+      "confidence_pct": 45.8,
       "confidence_label": "Medium",
       "range_low": 208,
-      "range_high": 233,
+      "range_high": 234,
       "range_coverage_pct": 80,
       "typical_error_gp": 5,
-      "typical_error_pct": 2.15
+      "typical_error_pct": 2.17
     }
   ]
 }
