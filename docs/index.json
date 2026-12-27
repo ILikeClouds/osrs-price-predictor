@@ -1,134 +1,134 @@
 {
-  "generated_at": "2026-12-26T07:01:09Z",
+  "generated_at": "2026-12-27T06:52:59Z",
   "item_count": 16,
   "items": [
     {
       "id": 11804,
       "name": "Bandos godsword",
-      "current_price": 13746101,
-      "model_tier": "Global",
-      "generated_at": "2026-12-26T06:59:56Z",
-      "stale_after": "2026-12-27T11:59:56Z"
+      "current_price": 13969718,
+      "model_tier": "Item-specific",
+      "generated_at": "2026-12-27T06:51:38Z",
+      "stale_after": "2026-12-28T11:51:38Z"
     },
     {
       "id": 12695,
       "name": "Super combat potion(4)",
-      "current_price": 10785,
+      "current_price": 10741,
       "model_tier": "Item-specific",
-      "generated_at": "2026-12-26T06:59:48Z",
-      "stale_after": "2026-12-27T11:59:48Z"
+      "generated_at": "2026-12-27T06:51:53Z",
+      "stale_after": "2026-12-28T11:51:53Z"
     },
     {
       "id": 12934,
       "name": "Zulrah's scales",
-      "current_price": 121,
+      "current_price": 123,
       "model_tier": "Item-specific",
-      "generated_at": "2026-12-26T06:58:13Z",
-      "stale_after": "2026-12-27T11:58:13Z"
+      "generated_at": "2026-12-27T06:50:08Z",
+      "stale_after": "2026-12-28T11:50:08Z"
     },
     {
       "id": 13441,
       "name": "Anglerfish",
-      "current_price": 1316,
+      "current_price": 1319,
       "model_tier": "Item-specific",
-      "generated_at": "2026-12-26T06:59:47Z",
-      "stale_after": "2026-12-27T11:59:47Z"
+      "generated_at": "2026-12-27T06:51:49Z",
+      "stale_after": "2026-12-28T11:51:49Z"
     },
     {
       "id": 13576,
       "name": "Dragon warhammer",
-      "current_price": 12706046,
+      "current_price": 12725653,
       "model_tier": "Item-specific",
-      "generated_at": "2026-12-26T07:00:01Z",
-      "stale_after": "2026-12-27T12:00:01Z"
+      "generated_at": "2026-12-27T06:51:58Z",
+      "stale_after": "2026-12-28T11:51:58Z"
     },
     {
       "id": 1513,
       "name": "Magic logs",
-      "current_price": 682,
+      "current_price": 671,
       "model_tier": "Naive",
-      "generated_at": "2026-12-26T06:59:33Z",
-      "stale_after": "2026-12-27T11:59:33Z"
+      "generated_at": "2026-12-27T06:51:34Z",
+      "stale_after": "2026-12-28T11:51:34Z"
     },
     {
       "id": 2,
       "name": "Steel cannonball",
-      "current_price": 239,
+      "current_price": 243,
       "model_tier": "Global",
-      "generated_at": "2026-12-26T06:58:12Z",
-      "stale_after": "2026-12-27T11:58:12Z"
+      "generated_at": "2026-12-27T06:50:08Z",
+      "stale_after": "2026-12-28T11:50:08Z"
     },
     {
       "id": 20997,
       "name": "Twisted bow",
-      "current_price": 1386946640,
+      "current_price": 1394210686,
       "model_tier": "Item-specific",
-      "generated_at": "2026-12-26T06:58:40Z",
-      "stale_after": "2026-12-27T11:58:40Z"
+      "generated_at": "2026-12-27T06:49:51Z",
+      "stale_after": "2026-12-28T11:49:51Z"
     },
     {
       "id": 22124,
       "name": "Superior dragon bones",
-      "current_price": 20050,
+      "current_price": 20103,
       "model_tier": "Naive",
-      "generated_at": "2026-12-26T07:00:08Z",
-      "stale_after": "2026-12-27T12:00:08Z"
+      "generated_at": "2026-12-27T06:51:56Z",
+      "stale_after": "2026-12-28T11:51:56Z"
     },
     {
       "id": 3024,
       "name": "Super restore(4)",
-      "current_price": 8262,
+      "current_price": 8236,
       "model_tier": "Naive",
-      "generated_at": "2026-12-26T06:59:38Z",
-      "stale_after": "2026-12-27T11:59:38Z"
+      "generated_at": "2026-12-27T06:51:26Z",
+      "stale_after": "2026-12-28T11:51:26Z"
     },
     {
       "id": 385,
       "name": "Shark",
-      "current_price": 749,
-      "model_tier": "Global",
-      "generated_at": "2026-12-26T06:59:44Z",
-      "stale_after": "2026-12-27T11:59:44Z"
+      "current_price": 757,
+      "model_tier": "Naive",
+      "generated_at": "2026-12-27T06:51:30Z",
+      "stale_after": "2026-12-28T11:51:30Z"
     },
     {
       "id": 536,
       "name": "Dragon bones",
-      "current_price": 3858,
+      "current_price": 3884,
       "model_tier": "Item-specific",
-      "generated_at": "2026-12-26T06:58:15Z",
-      "stale_after": "2026-12-27T11:58:15Z"
+      "generated_at": "2026-12-27T06:50:09Z",
+      "stale_after": "2026-12-28T11:50:09Z"
     },
     {
       "id": 560,
       "name": "Death rune",
       "current_price": 216,
       "model_tier": "Global",
-      "generated_at": "2026-12-26T06:57:57Z",
-      "stale_after": "2026-12-27T11:57:57Z"
+      "generated_at": "2026-12-27T06:50:10Z",
+      "stale_after": "2026-12-28T11:50:10Z"
     },
     {
       "id": 562,
       "name": "Chaos rune",
-      "current_price": 97,
+      "current_price": 99,
       "model_tier": "Naive",
-      "generated_at": "2026-12-26T06:58:24Z",
-      "stale_after": "2026-12-27T11:58:24Z"
+      "generated_at": "2026-12-27T06:49:38Z",
+      "stale_after": "2026-12-28T11:49:38Z"
     },
     {
       "id": 565,
       "name": "Blood rune",
-      "current_price": 288,
+      "current_price": 294,
       "model_tier": "Global",
-      "generated_at": "2026-12-26T06:58:25Z",
-      "stale_after": "2026-12-27T11:58:25Z"
+      "generated_at": "2026-12-27T06:50:07Z",
+      "stale_after": "2026-12-28T11:50:07Z"
     },
     {
       "id": 6685,
       "name": "Saradomin brew(4)",
-      "current_price": 5214,
+      "current_price": 5251,
       "model_tier": "Naive",
-      "generated_at": "2026-12-26T06:58:18Z",
-      "stale_after": "2026-12-27T11:58:18Z"
+      "generated_at": "2026-12-27T06:50:16Z",
+      "stale_after": "2026-12-28T11:50:16Z"
     }
   ]
 }
